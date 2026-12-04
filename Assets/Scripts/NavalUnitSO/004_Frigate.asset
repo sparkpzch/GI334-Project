@@ -16,7 +16,8 @@ MonoBehaviour:
   navalUnitType: 4
   strength: 16
   movePointMax: 6
-  visualRange: 2
-  shipIcon: {fileID: 21300000, guid: 1495e15888d84518ba686b94346f0de4, type: 3}
+  visualRange: 1
+  shipIcon: {fileID: 21300000, guid: 827473d1940e46845ad395fbf850ecfd, type: 3}
   armed: 1
   cargoHoldNum: 4
+  price: 5000
