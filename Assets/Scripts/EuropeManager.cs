@@ -30,6 +30,17 @@ public class EuropeManager : MonoBehaviour
     public List<LandUnit> LandUnitsInEurope { get { return landUnitsInEurope; } set { landUnitsInEurope = value; } }
 
     private int normalStock = 500;
+    private readonly System.Random voyageRng = new System.Random();
+
+    [SerializeField]
+    private int crossesAccumulated = 0;
+    public int CrossesAccumulated => crossesAccumulated;
+
+    [SerializeField]
+    private int immigrantsArrivedCount = 0;
+    public int ImmigrantsArrivedCount => immigrantsArrivedCount;
+
+    public int CrossesRequiredForNextImmigrant => 10 + (immigrantsArrivedCount * 8);
 
     public static EuropeManager instance;
 
@@ -84,6 +95,7 @@ public class EuropeManager : MonoBehaviour
     {
         //To Europe
         List<ShipInTransit> shipsReachEurope = new List<ShipInTransit>();
+        bool eventTriggeredThisTurn = false;
 
         foreach (ShipInTransit shipInTransit in shipsToEurope)
         {
@@ -99,12 +111,16 @@ public class EuropeManager : MonoBehaviour
                     landUnitsInEurope.Add(passenger);
                 }
                 shipInTransit.Ship.Passengers.Clear();
+                AlertBannerController.Show(AlertSeverity.Success, "Ship Arrived in Europe", $"{shipInTransit.Ship.UnitName} docked in Europe. Press E to trade.");
             }
             else
             {
                 shipInTransit.TurnLeft--;
                 if (shipInTransit.TurnLeft < 1)
                     shipInTransit.TurnLeft = 1;
+
+                if (!eventTriggeredThisTurn && shipInTransit.TurnLeft >= 1)
+                    eventTriggeredThisTurn = TryTriggerVoyageEvent(shipInTransit, true);
             }
         }
         //Remove from Transit
@@ -129,12 +145,16 @@ public class EuropeManager : MonoBehaviour
                 //Show up in Map01
                 GameManager.instance.CheckToGenerateShipFromEurope(ship);
                 shipsReachNewWorld.Add(shipInTransit);
+                AlertBannerController.Show(AlertSeverity.Success, "Ship Reached New World", $"{ship.UnitName} arrived off the New World coast.");
             }
             else
             {
                 shipInTransit.TurnLeft--;
                 if (shipInTransit.TurnLeft < 1)
                     shipInTransit.TurnLeft = 1;
+
+                if (!eventTriggeredThisTurn && shipInTransit.TurnLeft >= 1)
+                    eventTriggeredThisTurn = TryTriggerVoyageEvent(shipInTransit, false);
             }
         }
         //Remove from Transit
@@ -143,10 +163,91 @@ public class EuropeManager : MonoBehaviour
             if (shipsFromEurope.Contains(shipReachNW))
                 shipsFromEurope.Remove(shipReachNW);
         }
-        shipsReachEurope.Clear();
+        shipsReachNewWorld.Clear();
     }
 
-    public void UpdateEuropePrice(int i)
+    public bool TryTriggerVoyageEvent(ShipInTransit transit, bool toEurope, VoyageEventType forcedType = VoyageEventType.None)
+    {
+        if (transit == null || transit.Ship == null)
+            return false;
+
+        VoyageEventType evt = forcedType != VoyageEventType.None
+            ? forcedType
+            : VoyageEventSystem.RollVoyageEvent(voyageRng, 0.25f);
+
+        if (evt == VoyageEventType.None)
+            return false;
+
+        NavalUnit ship = transit.Ship;
+        string direction = toEurope ? "to Europe" : "to the New World";
+
+        switch (evt)
+        {
+            case VoyageEventType.AtlanticStorm:
+                ConfirmDialogController.ShowConfirm(
+                    $"Atlantic Storm — {ship.UnitName}",
+                    $"A violent gale strikes {ship.UnitName} while sailing {direction}. Drop anchor to ride it out safely (+1 turn), or push full sail at risk of cargo loss?",
+                    "Ride Out Storm (+1 Turn)",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(true, voyageRng)),
+                    "Push Full Sail (Risk Cargo)",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(false, voyageRng)),
+                    AlertSeverity.Warning);
+                return true;
+
+            case VoyageEventType.PirateAmbush:
+                int money = GameManager.instance.PlayerFaction.Money;
+                ConfirmDialogController.ShowThreeChoice(
+                    $"Pirate Ambush — {ship.UnitName}",
+                    $"A pirate sloop intercepts {ship.UnitName} (STR {ship.Strength}, MP {ship.MovePointMax}) while sailing {direction}!",
+                    $"Fight (STR {ship.Strength})",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolvePirateAmbush(PirateResponse.Fight, ship.Strength, ship.Armed, ship.MovePointMax, money, voyageRng)),
+                    $"Pay Tribute ({VoyageEventSystem.PIRATE_TRIBUTE_COST}g)",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolvePirateAmbush(PirateResponse.PayTribute, ship.Strength, ship.Armed, ship.MovePointMax, money, voyageRng)),
+                    $"Outrun (MP {ship.MovePointMax})",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolvePirateAmbush(PirateResponse.Escape, ship.Strength, ship.Armed, ship.MovePointMax, money, voyageRng)),
+                    AlertSeverity.Error);
+                return true;
+
+            case VoyageEventType.TradeWinds:
+                ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveTradeWinds());
+                return true;
+
+            case VoyageEventType.Castaways:
+                ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveCastaways(ship.HasFreeSlot));
+                return true;
+        }
+        return false;
+    }
+
+    private void ApplyVoyageOutcome(ShipInTransit transit, VoyageEventOutcome outcome)
+    {
+        if (transit != null && transit.Ship != null)
+        {
+            transit.TurnLeft = Mathf.Max(1, transit.TurnLeft + outcome.TurnDelta);
+            if (outcome.CargoLossFraction > 0f)
+                transit.Ship.ApplyCargoLossFraction(outcome.CargoLossFraction);
+
+            if (outcome.GrantCastawayColonist && transit.Ship.HasFreeSlot)
+            {
+                LandUnit rescued = GameManager.instance.GenerateHiddenLandUnit(0);
+                rescued.BoardingShip(transit.Ship);
+                rescued.gameObject.SetActive(false);
+            }
+        }
+
+        if (outcome.GoldDelta != 0)
+        {
+            var pf = GameManager.instance.PlayerFaction;
+            pf.Money = Mathf.Max(0, pf.Money + outcome.GoldDelta);
+            UIManager.instance.UpdateMoneyText();
+            UIManager.instance.UpdateMoneyEuropeText();
+        }
+
+        AlertBannerController.Show(outcome.Severity, "Voyage Report", outcome.Summary, 6f);
+        GameManager.instance.NotifyGameStateChanged();
+    }
+
+    public void UpdateEuropePrice(int i, bool notify = true)
     {
         int diffStock = europeStocks[i].Quantity - normalStock;
         //Debug.Log($"Diff Stock-{i} = {diffStock}");
@@ -156,7 +257,7 @@ public class EuropeManager : MonoBehaviour
 
         europeStocks[i].UpdatePrice(diffPrice);
 
-        if (diffPrice != 0)
+        if (notify && diffPrice != 0)
             DialogManager.instance.PriceChangeNotification(i, europeStocks[i].BidPrice);
     }
 
@@ -180,11 +281,19 @@ public class EuropeManager : MonoBehaviour
         {
             if (landUnit.UnitType == UnitType.Land && landUnit.UnitStatus == UnitStatus.ToBoard)
             {
-                if ((ship.Passengers.Count + ship.CargoList.Count) < ship.CargoHoldNum)
+                if (ship.HasFreeSlot)
                 {
                     landUnit.BoardingShip(ship);
                     landUnit.gameObject.SetActive(false);
                     unitsToRemove.Add(landUnit);
+                }
+                else
+                {
+                    AlertBannerController.Show(ValidationService.ValidateBoardShip(
+                        ship.CargoList.Count,
+                        ship.Passengers.Count,
+                        ship.CargoHoldNum,
+                        ship.UnitName));
                 }
             }
         }
@@ -197,23 +306,46 @@ public class EuropeManager : MonoBehaviour
     {
         for (int i = 0; i < europeStocks.Length; i++)
         {
-            europeStocks[i].UpdateQuantity(Random.Range(-1, -25));
-            UpdateEuropePrice(i);
+            europeStocks[i].UpdateQuantity(Random.Range(-25, 0));
+            UpdateEuropePrice(i, false);
         }
+    }
+
+    public void AddCrosses(int amount)
+    {
+        if (amount <= 0) return;
+        crossesAccumulated += amount;
+
+        while (crossesAccumulated >= CrossesRequiredForNextImmigrant)
+        {
+            crossesAccumulated -= CrossesRequiredForNextImmigrant;
+            immigrantsArrivedCount++;
+            SpawnAutomaticImmigrant();
+        }
+        GameManager.instance?.NotifyGameStateChanged();
+    }
+
+    public int SpawnAutomaticImmigrant()
+    {
+        // Weighted European colonist pool (excludes Native tribes 3 & 4)
+        int[] pool = { 0, 0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 23 };
+        int maxLen = GameManager.instance != null ? GameManager.instance.LandUnitData.Length : 12;
+        int id = pool[Random.Range(0, pool.Length)];
+        if (id >= maxLen) id = 0;
+
+        UIManager.instance?.CreateRandomImmigrantsUnitDragInEuropePort(id);
+        string unitName = GameManager.instance != null ? GameManager.instance.LandUnitData[id].unitName : "Colonist";
+        AlertBannerController.Show(
+            AlertSeverity.Success,
+            "New Immigrant in Europe",
+            $"Religious fervor drew a {unitName} to your European Port! Open Europe (E) to transport them.",
+            6f);
+        return id;
     }
 
     public void RandomImmigrantsToNewWorld()
     {
-        int n = Random.Range(0, 100);
-
-        if (n < 10)
-        {
-            int max = GameManager.instance.LandUnitData.Length;
-            int id = Random.Range(0, max);
-            if (id == 3 || id == 4)//Indian
-                return;
-            UIManager.instance.CreateRandomImmigrantsUnitDragInEuropePort(id);
-            DialogManager.instance.ImmigrantsNotification(id);
-        }
+        // Baseline passive religious attraction (+2 crosses/turn) so immigration progresses even before Church is built
+        AddCrosses(2);
     }
 }

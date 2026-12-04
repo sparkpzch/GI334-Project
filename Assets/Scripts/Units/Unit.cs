@@ -201,15 +201,21 @@ public class Unit : MonoBehaviour, IPointerClickHandler
 
     public virtual void PrepareMoveToHex(Hex target) //Begin to move by RC or AI auto movement
     {
-        //Debug.Log($"MoveCost-{target.MoveCost}");
-        //Debug.Log($"UnitMovementP-{movePoint}");
+        if (target == null)
+            return;
 
         if (target.MoveCost > movePoint)
+        {
+            if (faction == gameMgr.PlayerFaction)
+                AlertBannerController.Show(ValidationService.ValidateMovement(movePoint, target.MoveCost, unitName));
             return;
+        }
+
+        if (unitStatus == UnitStatus.Fortified)
+            unitStatus = UnitStatus.None;
 
         isMoving = true;
         targetHex = target;
-        //Debug.Log($"Target Pos:{targetHex.transform.position.x},{targetHex.transform.position.y}");
 
         if (faction == gameMgr.PlayerFaction)
             gameMgr.LeaveSeenFogAroundUnit(this);
@@ -249,29 +255,28 @@ public class Unit : MonoBehaviour, IPointerClickHandler
 
         if (curPos == targetHex.Pos) //Reach Destination
         {
-            movePoint -= targetHex.MoveCost;
+            movePoint = Mathf.Max(0, movePoint - targetHex.MoveCost);
             StayOnHex(targetHex);
 
             if (faction == gameMgr.PlayerFaction)
+            {
                 gameMgr.ClearDarkFogAroundEveryUnit(faction);
+                gameMgr.NotifyUnitMoved(this);
+            }
         }
     }
 
     public void AttackUnit(Hex target, Unit defender) //Begin to Attack
     {
-        //Debug.Log($"MoveCost-{target.MoveCost}");
-        //Debug.Log($"UnitMovementP-{movePoint}");
-        //Debug.Log("Attack");
-
         if (target.MoveCost > movePoint)
+        {
+            if (faction == gameMgr.PlayerFaction)
+                AlertBannerController.Show(ValidationService.ValidateMovement(movePoint, target.MoveCost, unitName));
             return;
+        }
 
-        //isMoving = true;
         targetHex = target;
         targetUnit = defender;
-        //Debug.Log($"Target Pos:{targetHex.transform.position.x},{targetHex.transform.position.y}");
-
-        //Attack Animation
 
         gameMgr.StartCombat(this, defender);
     }

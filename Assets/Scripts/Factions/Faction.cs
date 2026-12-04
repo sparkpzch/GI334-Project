@@ -8,14 +8,14 @@ public enum Nation
     Spain,
     Netherland,
     Portugal,
-    Sioux,
-    Tupi,
-    Iroquois,
-    Apache,
-    Aztec,
-    Huron,
-    Maya,
-    Inca
+    Cherokee,
+    Inka,
+    Mandan,
+    Mapuche,
+    Mohawk,
+    Muisca,
+    PlainsCree,
+    Tupinamba
 }
 
 public class Faction : MonoBehaviour
@@ -69,6 +69,10 @@ public class Faction : MonoBehaviour
     public int Money { get { return money; } set { money = value; } }
 
     [SerializeField]
+    private string leaderName;
+    public string LeaderName { get { return leaderName; } }
+
+    [SerializeField]
     private Sprite leaderSprite;
     public Sprite LeaderSprite { get { return leaderSprite; } }
 
@@ -101,6 +105,7 @@ public class Faction : MonoBehaviour
         unitIcon = data.unitIcon;
         townIcon = data.townIcon;
         isTropicalNatives = data.isTropicalNatives;
+        leaderName = data.leaderName;
         leaderSprite = data.leaderSprite;
     }
 }

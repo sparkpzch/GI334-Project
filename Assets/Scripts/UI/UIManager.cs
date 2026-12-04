@@ -291,6 +291,13 @@ public class UIManager : MonoBehaviour
 
         //Text
         UpdateMoneyText();
+
+        //16-Building Panel (PR-3)
+        if (townPanel != null && GameManager.instance != null && GameManager.instance.CurTown != null)
+        {
+            var bldPanel = TownBuildingPanelController.EnsureMountedIn(townPanel.transform);
+            if (bldPanel != null) bldPanel.BindTown(GameManager.instance.CurTown);
+        }
     }
 
     private void SetupYieldInTerrain()
@@ -410,15 +417,22 @@ public class UIManager : MonoBehaviour
 
         foodIconList.Clear();
 
-        foodText.text = GameManager.instance.CurTown.TotalYieldThisTurn[0].ToString();
+        int produced = GameManager.instance.CurTown.TotalYieldThisTurn[0];
+        int consumed = GameManager.instance.CurTown.GetFoodConsumptionPerTurn();
+        int net = produced - consumed;
+        string sign = net >= 0 ? "+" : "";
+        foodText.text = $"{produced} (-{consumed} = {sign}{net})";
+        foodText.color = net < 0 ? UIThemePalette.StatusRed : (net == 0 ? UIThemePalette.StatusAmber : UIThemePalette.StatusGreen);
         foodText.gameObject.SetActive(true);
 
-        for (int i = 0; i < GameManager.instance.CurTown.TotalYieldThisTurn[0]; i++)
+        for (int i = 0; i < produced; i++)
         {
             GameObject iconobj = GenerateFoodIcon();
             foodIconList.Add(iconobj);
         }
-        SetupParentSpacing(GameManager.instance.CurTown.TotalYieldThisTurn[0], foodParent, 64, 300);
+        SetupParentSpacing(produced, foodParent, 64, 300);
+        if (TownBuildingPanelController.Instance != null)
+            TownBuildingPanelController.Instance.Refresh();
     }
 
     public void CheckActiveUIPanel()
@@ -697,6 +711,7 @@ public class UIManager : MonoBehaviour
     {
         SetupCargoSlot(ship, cargoSlots);
         UpdateCargoSlots(ship, cargoSlots);
+        ShipDetailPanelController.ShowShip(ship);
     }
 
     //Setup selected ship's cargo slot in Europe
@@ -704,6 +719,7 @@ public class UIManager : MonoBehaviour
     {
         SetupCargoSlot(ship, cargoSlotsEurope);
         UpdateCargoSlots(ship, cargoSlotsEurope);
+        ShipDetailPanelController.ShowShip(ship);
     }
 
     public void TogglePurchasePanel(bool flag)
@@ -713,8 +729,16 @@ public class UIManager : MonoBehaviour
 
     public void AddNewShipInEurope(int i)
     {
-        if (!GameManager.instance.CheckShipPriceAndMoney(i))
+        if (i < 0 || i >= GameManager.instance.NavalUnitData.Length)
             return;
+
+        var data = GameManager.instance.NavalUnitData[i];
+        var check = ValidationService.ValidateUnitPurchase(GameManager.instance.PlayerFaction.Money, data.price, data.unitName);
+        if (!check.Allowed)
+        {
+            AlertBannerController.Show(check);
+            return;
+        }
 
         NavalUnit ship = GameManager.instance.GenerateHiddenShip(i);
         EuropeManager.instance.ShipsInEurope.Add(ship);
@@ -733,6 +757,8 @@ public class UIManager : MonoBehaviour
         TogglePurchasePanel(false);
 
         SetupSelectedShipsCargoSlotEurope(ship);
+        AlertBannerController.Show(AlertSeverity.Success, "Ship Commissioned", $"Purchased {data.unitName} for {data.price} gold.");
+        GameManager.instance.NotifyGameStateChanged();
     }
 
     public void ToggleOrderPanel(bool flag)
@@ -831,8 +857,16 @@ public class UIManager : MonoBehaviour
 
     public void CreateUnitDragInEuropePort(int i) //Map with Train Each Unit Button
     {
-        if (!GameManager.instance.CheckLandUnitPriceAndMoney(i))
+        if (i < 0 || i >= GameManager.instance.LandUnitData.Length)
             return;
+
+        var data = GameManager.instance.LandUnitData[i];
+        var check = ValidationService.ValidateUnitPurchase(GameManager.instance.PlayerFaction.Money, data.price, data.unitName);
+        if (!check.Allowed)
+        {
+            AlertBannerController.Show(check);
+            return;
+        }
 
         LandUnit landUnit = GameManager.instance.GenerateHiddenLandUnit(i);
         EuropeManager.instance.LandUnitsInEurope.Add(landUnit);
@@ -849,6 +883,8 @@ public class UIManager : MonoBehaviour
         GameManager.instance.PayUnitPrice(i);
         UpdateMoneyEuropeText();
         ToggleTrainPanel(false);
+        AlertBannerController.Show(AlertSeverity.Success, "Specialist Trained", $"Recruited {data.unitName} for {data.price} gold.");
+        GameManager.instance.NotifyGameStateChanged();
     }
 
     public void SetupUnitDragInEuropePort()

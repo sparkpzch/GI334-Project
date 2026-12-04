@@ -69,6 +69,8 @@ public class Hex : MonoBehaviour, IPointerClickHandler
     private int moveCost = 1;
     public int MoveCost { get { return moveCost; } }
 
+    private int baseMoveCost = 1;
+
     [Header("Terrain")]
     [SerializeField]
     private Sprite[] terrainSprites;
@@ -154,7 +156,8 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         terrainSprites = gameMgr.HexData[i].terrainSprites;
         forestSprites = gameMgr.HexData[i].forestSprites;
         resourceYield = gameMgr.HexData[i].resourceYield;
-        moveCost = gameMgr.HexData[i].moveCost;
+        baseMoveCost = gameMgr.HexData[i].moveCost;
+        moveCost = baseMoveCost;
 
         SetSortingOrder();
 
@@ -252,7 +255,12 @@ public class Hex : MonoBehaviour, IPointerClickHandler
 
     public void ClearForest()
     {
-        hasForest = false;
-        forestSprite.gameObject.SetActive(false);
+        if (hasForest)
+        {
+            hasForest = false;
+            moveCost = baseMoveCost;
+        }
+        if (forestSprite != null)
+            forestSprite.gameObject.SetActive(false);
     }
 }

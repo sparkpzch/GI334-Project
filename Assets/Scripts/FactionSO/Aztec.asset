@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
   m_Name: Aztec
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
-  nation: 9
+  nation: 10
+  leaderName: Tisquesusa
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: e4813a68115b1de4abdcbb6011188d1a, type: 3}
-  shieldIcon: {fileID: 21300000, guid: 4635124580bc0ea408ee2b1484ebca26, type: 3}
+  flagIcon: {fileID: 21300000, guid: ff96644dc612e4d2d93986a8a8f6b2d8, type: 3}
+  shieldIcon: {fileID: 21300000, guid: ff96644dc612e4d2d93986a8a8f6b2d8, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: abee968a8121ac844a9e7f3f00130d4d, type: 3}
+  townIcon: {fileID: 21300000, guid: 19272ffad7b4e4b21b0d702a02bb9b58, type: 3}
   isTropicalNatives: 1
-  leaderSprite: {fileID: 21300000, guid: 30325819f512a8748bb9fe3da83d2098, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 6d38a9098389e4b9485783d45b654e51, type: 3}

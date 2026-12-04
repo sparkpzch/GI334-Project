@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21eff75f97387564db5a12136276f7c8, type: 3}
   m_Name: 006_Farmers
   m_EditorClassIdentifier: Assembly-CSharp::LandUnitData
-  unitName: Farmers
+  unitName: Expert Farmers
   landUnitType: 6
   strength: 1
   movePointMax: 3
   visualRange: 1
-  unitIcon: {fileID: 21300000, guid: 8b059ddfe2b21ea449c7210613ccceee, type: 3}
+  unitIcon: {fileID: 21300000, guid: c6005ebb9c4b147e99226ed265d4bcfb, type: 3}
   armed: 0
   hasMusket: 0
   hasHorse: 0

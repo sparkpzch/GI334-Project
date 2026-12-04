@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Sioux
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 5
+  leaderName: John Ross
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: b69fd00f124cf6946a4a5fe5f35ee6db, type: 3}
-  shieldIcon: {fileID: 21300000, guid: 908bac841be8e9744a8c2d645ea63db0, type: 3}
+  flagIcon: {fileID: 21300000, guid: 1d046dc70a7fb4d1094a426531623610, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 1d046dc70a7fb4d1094a426531623610, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: 821d3783d7f72ab468a1a88c7538064f, type: 3}
+  townIcon: {fileID: 21300000, guid: 7a322054bc6ae4c42a44b65c9fc973cb, type: 3}
   isTropicalNatives: 0
-  leaderSprite: {fileID: 21300000, guid: 9f46846ce0b912341915cec03d11fc51, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 90ec7950fcfc442ada0c87aa116785cf, type: 3}

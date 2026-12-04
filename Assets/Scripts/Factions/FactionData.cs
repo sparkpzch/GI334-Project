@@ -4,6 +4,7 @@ using UnityEngine;
 public class FactionData : ScriptableObject
 {
     public Nation nation;
+    public string leaderName;
     public bool isEuropean;
     public Sprite flagIcon;
     public Sprite shieldIcon;

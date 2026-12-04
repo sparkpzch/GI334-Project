@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
   m_Name: Huron
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
-  nation: 10
+  nation: 7
+  leaderName: Four Bears
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: 132ed7b0833119d46b29b9c16bcc0d22, type: 3}
-  shieldIcon: {fileID: 21300000, guid: 15dd55e20538fd04f90b359cc28682ef, type: 3}
+  flagIcon: {fileID: 21300000, guid: 036dbd8f11bd542248dcfd64b9aaa54f, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 036dbd8f11bd542248dcfd64b9aaa54f, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: 821d3783d7f72ab468a1a88c7538064f, type: 3}
+  townIcon: {fileID: 21300000, guid: 10c5ae8eaefe748d18efe40352c9df04, type: 3}
   isTropicalNatives: 0
-  leaderSprite: {fileID: 21300000, guid: 9f46846ce0b912341915cec03d11fc51, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 33f2d1c317db44a828ca5c86ebd95c22, type: 3}

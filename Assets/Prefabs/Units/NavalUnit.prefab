@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5044835113286869234}
@@ -204,6 +204,9 @@ MonoBehaviour:
   unitSprite: {fileID: 6638646053682593989}
   flagSprite: {fileID: 4095814840629939599}
   borderSprite: {fileID: 3643230956228529744}
+  statusSprite: {fileID: 0}
+  statusSpritesList: []
+  destinationHex: {fileID: 0}
   gameMgr: {fileID: 0}
   uiMgr: {fileID: 0}
   navalUnitType: 0

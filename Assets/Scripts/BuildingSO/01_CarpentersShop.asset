@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fb9b41e051e8428691d8fd9e359d2ad, type: 3}
+  m_Name: 01_CarpentersShop
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  buildingType: 1
+  buildingName: Carpenter's Shop
+  shortDescription: Lumber -> Hammers
+  isolatedSprite: {fileID: 21300000, guid: f9d3fe8dcc40a4a83834924420fd5f01, type: 3}
+  bannerSprite: {fileID: 21300000, guid: 8e458f1f82a3d42eb9b7819ba856f353, type: 3}
+  startsBuilt: 1
+  hammerCost: 0
+  toolCost: 0
+  inputProductId: 5
+  outputProductId: -1
+  producesHammers: 1
+  producesCrosses: 0
+  producesBells: 0
+  baseOutputPerWorker: 3
+  maxWorkers: 3
+  expertJob: 9
+  hasExpertJob: 1
+  defenseBonusPercent: 0
+  warehouseCapOverride: 0
+  coastalFoodBonus: 0
+  bellsPercentBonus: 0
+  breedsHorses: 0
+  autoSellsSurplus: 0
+  trainsExperts: 0

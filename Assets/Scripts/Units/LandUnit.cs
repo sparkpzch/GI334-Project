@@ -130,66 +130,63 @@ public class LandUnit : Unit
 
     public void ClearingLand()
     {
-        if (unitStatus == UnitStatus.Clearing)
-            return;
+        var check = ValidationService.ValidateClearForest(
+            landUnitType,
+            unitStatus,
+            curHex.HexType,
+            curHex.HasForest,
+            toolsNum);
 
-        if (landUnitType != LandUnitType.HardyPioneers)
+        if (!check.Allowed)
+        {
+            if (faction == gameMgr.PlayerFaction)
+                AlertBannerController.Show(check);
             return;
+        }
 
-        if (curHex.HexType == HexType.Ocean || curHex.HexType == HexType.Mountains
-            || curHex.HexType == HexType.Hills || !curHex.HasForest)
+        unitStatus = UnitStatus.Clearing;
+        toolsNum -= 20;
+        ChangeStatusIcon();
+        if (faction == gameMgr.PlayerFaction)
         {
-            //warning has to be cleared land
-            Debug.Log("Must be on Forest");
-        }
-        else if (toolsNum < 20)
-        {
-            //warning not enough tools
-            Debug.Log("Not enough tools");
-            uiMgr.ShowColonyNotEnoughToolsText(toolsNum);
-        }
-        else
-        {
-            Debug.Log("Clearing");
-            unitStatus = UnitStatus.Clearing;
-            toolsNum -= 20;
-            ChangeStatusIcon();
+            AudioManager.Play(SfxId.Chop, 0.8f);
+            AlertBannerController.Show(
+                AlertSeverity.Success,
+                "Clearing Forest",
+                $"{unitName} began clearing forest (-20 tools, {toolsNum} left). Finishes next turn.");
+            gameMgr.NotifyForestClearedOrder(this);
         }
     }
 
     public void BuildSettlement()
     {
-        if (unitStatus == UnitStatus.Building || curHex.HasTown)
+        var check = ValidationService.ValidateBuildSettlement(
+            landUnitType,
+            unitStatus,
+            curHex.HexType,
+            curHex.HasForest,
+            curHex.HasTown,
+            gameMgr.CheckIfAroundHexHasTown(curHex),
+            toolsNum);
+
+        if (!check.Allowed)
+        {
+            if (faction == gameMgr.PlayerFaction)
+                AlertBannerController.Show(check);
             return;
-
-        if (landUnitType != LandUnitType.HardyPioneers)
-            return;
-
-        Debug.Log("Build Settlement");
-
-        if (curHex.HexType == HexType.Ocean || curHex.HexType == HexType.Mountains || curHex.HasForest)
-        {
-            //warning has to be cleared land
-            Debug.Log("Must be on Cleared Land");
-            uiMgr.ShowColonyClearLandText();
         }
-        else if (toolsNum < 20)
+
+        unitStatus = UnitStatus.Building;
+        toolsNum -= 20;
+        ChangeStatusIcon();
+        if (faction == gameMgr.PlayerFaction)
         {
-            //warning not enough tools
-            Debug.Log("Not enough tools");
-            uiMgr.ShowColonyNotEnoughToolsText(toolsNum);
-        }
-        else if (gameMgr.CheckIfAroundHexHasTown(curHex))
-        {
-            Debug.Log("Must not be next to another town or village");
-            uiMgr.ShowColonyHasOtherTownAroundText();
-        }
-        else
-        {
-            Debug.Log("Building");
-            unitStatus = UnitStatus.Building;
-            toolsNum -= 20;
-            ChangeStatusIcon();
+            AudioManager.Play(SfxId.ColonyBell, 0.85f);
+            AlertBannerController.Show(
+                AlertSeverity.Success,
+                "Founding Colony",
+                $"{unitName} is establishing a settlement (-20 tools, {toolsNum} left). Finishes next turn.");
+            gameMgr.NotifyBuildSettlementOrder(this);
         }
     }
 

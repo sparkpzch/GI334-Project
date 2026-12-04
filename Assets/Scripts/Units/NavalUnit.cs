@@ -19,10 +19,15 @@ public class NavalUnit : Unit
 
     [SerializeField]
     private bool armed = false;
+    public bool Armed { get { return armed; } }
 
     [SerializeField]
     private int cargoHoldNum;
     public int CargoHoldNum { get { return cargoHoldNum; } }
+
+    public int UsedSlots => cargoList.Count + passengers.Count;
+    public int FreeSlots => Mathf.Max(0, cargoHoldNum - UsedSlots);
+    public bool HasFreeSlot => FreeSlots > 0;
 
     [SerializeField]
     private List<LandUnit> passengers = new List<LandUnit>();
@@ -96,29 +101,69 @@ public class NavalUnit : Unit
             CheckMoveToDestination();
     }
 
+    public bool CanMergeCargo(int productId)
+    {
+        for (int i = 0; i < cargoList.Count; i++)
+        {
+            if (cargoList[i].ProductID == productId && cargoList[i].Quantity < 100)
+                return true;
+        }
+        return false;
+    }
+
+    public bool CanLoadCargo(int productId, int quantity)
+    {
+        if (quantity <= 0)
+            return false;
+        return HasFreeSlot || CanMergeCargo(productId);
+    }
+
     public int AddCargo(int id, Cargo newCargo)
     {
-        //Debug.Log($"i:{id}, count:{cargoList.Count}");
-
-        if (cargoList.Count < cargoHoldNum) //a space left
-        {
-            cargoList.Add(new Cargo(newCargo.ProductID, newCargo.Quantity));
+        if (newCargo == null || newCargo.Quantity <= 0)
             return 0;
-        }
-        //all cargo taken, check if there is space
-        else if (cargoList[id].ProductID == newCargo.ProductID)
-        {
-            cargoList[id].Quantity += newCargo.Quantity;
-            newCargo.Quantity = 0;
 
-            if (cargoList[id].Quantity > 100)
+        // First try to merge into an existing matching cargo slot if targeted or partial
+        if (id >= 0 && id < cargoList.Count && cargoList[id].ProductID == newCargo.ProductID && cargoList[id].Quantity < 100)
+        {
+            int space = 100 - cargoList[id].Quantity;
+            int added = Mathf.Min(space, newCargo.Quantity);
+            cargoList[id].Quantity += added;
+            return newCargo.Quantity - added;
+        }
+
+        // Check unified capacity: BOTH cargo slots AND passenger slots count against cargoHoldNum
+        if (HasFreeSlot)
+        {
+            int added = Mathf.Min(100, newCargo.Quantity);
+            cargoList.Add(new Cargo(newCargo.ProductID, added));
+            return newCargo.Quantity - added;
+        }
+
+        // No free slot left: check any partial matching stack
+        for (int i = 0; i < cargoList.Count; i++)
+        {
+            if (cargoList[i].ProductID == newCargo.ProductID && cargoList[i].Quantity < 100)
             {
-                int cargoLeft = cargoList[id].Quantity - 100;
-                cargoList[id].Quantity = 100;
-                return cargoLeft;
+                int space = 100 - cargoList[i].Quantity;
+                int added = Mathf.Min(space, newCargo.Quantity);
+                cargoList[i].Quantity += added;
+                return newCargo.Quantity - added;
             }
         }
-        //Debug.Log("Added Cargo");
+
         return newCargo.Quantity;
+    }
+
+    public void ApplyCargoLossFraction(float fraction)
+    {
+        if (fraction <= 0f || cargoList.Count == 0)
+            return;
+
+        int idx = cargoList.Count - 1;
+        int lost = Mathf.Max(1, Mathf.RoundToInt(cargoList[idx].Quantity * fraction));
+        cargoList[idx].Quantity = Mathf.Max(0, cargoList[idx].Quantity - lost);
+        if (cargoList[idx].Quantity == 0)
+            cargoList.RemoveAt(idx);
     }
 }

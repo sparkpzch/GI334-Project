@@ -52,6 +52,9 @@ public class StockSlot : MonoBehaviour, IDropHandler
     public void OnDrop(PointerEventData eventData)
     {
         GameObject obj = eventData.pointerDrag;
+        if (obj == null)
+            return;
+
         CargoDrag cargoDrag = obj.GetComponent<CargoDrag>();
 
         if (cargoDrag == null)
@@ -60,32 +63,67 @@ public class StockSlot : MonoBehaviour, IDropHandler
         if (cargoDrag.Cargo.ProductID != productId)
             return;
 
-        UpdateQuantityStock(cargoDrag.Cargo.Quantity);
+        int qty = cargoDrag.Cargo.Quantity;
+        NavalUnit ship = cargoDrag.Ship;
 
-        cargoDrag.RemoveCargoListFromShip();
+        if (uiMgr.InEurope && qty >= 50)
+        {
+            int bidPrice = EUMgr.EuropeStocks[productId].BidPrice;
+            int totalGold = qty * bidPrice;
+            string productName = gameMgr.ProductData[productId].productName;
+            // Restore quantity temporarily while waiting for player confirmation
+            ConfirmDialogController.ShowConfirm(
+                "Confirm Bulk Cargo Sale",
+                $"Sell {qty} {productName} at {bidPrice} gold each for a total of {totalGold} gold?",
+                $"Sell (+{totalGold}g)",
+                () => CompleteDropSell(ship, productId, qty, cargoDrag, obj),
+                "Cancel",
+                null,
+                AlertSeverity.Info);
+            return;
+        }
+
+        CompleteDropSell(ship, productId, qty, cargoDrag, obj);
+    }
+
+    private void CompleteDropSell(NavalUnit ship, int pid, int qty, CargoDrag cargoDrag, GameObject dragObj)
+    {
+        UpdateQuantityStock(qty);
+
+        if (cargoDrag != null)
+            cargoDrag.RemoveCargoListFromShip();
 
         if (uiMgr.InEurope)
         {
-            uiMgr.UpdateCargoSlots(cargoDrag.Ship, uiMgr.CargoSlotsEurope);
-            //Sell to market
-            gameMgr.PlayerFaction.Money +=
-                cargoDrag.Cargo.Quantity * EUMgr.EuropeStocks[productId].BidPrice;
-
+            int earned = qty * EUMgr.EuropeStocks[pid].BidPrice;
+            gameMgr.PlayerFaction.Money += earned;
+            uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlotsEurope);
             uiMgr.UpdateMoneyEuropeText();
-
-            EUMgr.UpdateEuropePrice(productId);
+            EUMgr.UpdateEuropePrice(pid, false);
 
             stockText.text =
-                $"{EUMgr.EuropeStocks[productId].BidPrice}/{EUMgr.EuropeStocks[productId].AskPrice}";
+                $"{EUMgr.EuropeStocks[pid].BidPrice}/{EUMgr.EuropeStocks[pid].AskPrice}";
+
+            string productName = gameMgr.ProductData[pid].productName;
+            AudioManager.Play(SfxId.Coin, 0.8f);
+            AlertBannerController.Show(
+                AlertSeverity.Success,
+                "Cargo Sold",
+                $"Sold {qty} {productName} for +{earned} gold.");
+
+            gameMgr.NotifyFirstSaleCompleted(pid, qty, earned);
         }
         else
         {
-            uiMgr.UpdateCargoSlots(cargoDrag.Ship, uiMgr.CargoSlots);
+            uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlots);
         }
-        Debug.Log("CargoDrag - On Drop - on StockSlot");
-        uiMgr.ToggleStockDragRaycast(true);
 
-        Destroy(obj);
+        ShipDetailPanelController.ShowShip(ship);
+        uiMgr.ToggleStockDragRaycast(true);
+        gameMgr.NotifyGameStateChanged();
+
+        if (dragObj != null)
+            Destroy(dragObj);
     }
 
     // Update is called once per frame

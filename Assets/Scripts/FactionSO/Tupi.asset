@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
   m_Name: Tupi
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
-  nation: 6
+  nation: 12
+  leaderName: Cunhambebe
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: bc7d6f6da2f7b5947a0237e39cb5a4d1, type: 3}
-  shieldIcon: {fileID: 21300000, guid: e23ac1e41c8e6184ebb9c571f61505cc, type: 3}
+  flagIcon: {fileID: 21300000, guid: e5276b9f5b0af4011a886afe2d499740, type: 3}
+  shieldIcon: {fileID: 21300000, guid: e5276b9f5b0af4011a886afe2d499740, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: 821d3783d7f72ab468a1a88c7538064f, type: 3}
+  townIcon: {fileID: 21300000, guid: a6c1679bce6244766abf7c1f41ca7201, type: 3}
   isTropicalNatives: 1
-  leaderSprite: {fileID: 21300000, guid: 30325819f512a8748bb9fe3da83d2098, type: 3}
+  leaderSprite: {fileID: 21300000, guid: b6e2eed96c261499dad147a6a20a8cab, type: 3}

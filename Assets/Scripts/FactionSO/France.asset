@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: France
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 1
+  leaderName: Marquis de Frontenac
   isEuropean: 1
   flagIcon: {fileID: 21300000, guid: ca50055e0f42e724c850b57b40341526, type: 3}
   shieldIcon: {fileID: 21300000, guid: 72223a6d43aaad1429a74b09ff528ade, type: 3}
   unitIcon: {fileID: 21300000, guid: 89a8c49b92aa2414f9a8183fc7f40170, type: 3}
-  townIcon: {fileID: 21300000, guid: 3aec28d904429dc489e7ebf8b4d64854, type: 3}
+  townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
-  leaderSprite: {fileID: 21300000, guid: a1ed7f58420e6254b826cdb48e071d9d, type: 3}
+  leaderSprite: {fileID: 21300000, guid: b5c2f2f04e4aa417196a60f98c2515f6, type: 3}

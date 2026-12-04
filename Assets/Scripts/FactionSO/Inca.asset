@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
   m_Name: Inca
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
-  nation: 12
+  nation: 6
+  leaderName: Pachacutic
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: 365a733597deb0542b646eba6043e42a, type: 3}
-  shieldIcon: {fileID: 21300000, guid: bdf2b5939d3c033458833d19f12b6b3c, type: 3}
+  flagIcon: {fileID: 21300000, guid: 01a1f94b32398420f9234c379f6f2b5a, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 01a1f94b32398420f9234c379f6f2b5a, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: abee968a8121ac844a9e7f3f00130d4d, type: 3}
+  townIcon: {fileID: 21300000, guid: cc75df28722ed47afbc9abf02210fa8a, type: 3}
   isTropicalNatives: 1
-  leaderSprite: {fileID: 21300000, guid: 30325819f512a8748bb9fe3da83d2098, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 74388aff9355c4faf96b506921244ab1, type: 3}

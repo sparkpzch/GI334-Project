@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
   m_Name: Maya
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
-  nation: 11
+  nation: 8
+  leaderName: Lautaro Leftraru
   isEuropean: 0
-  flagIcon: {fileID: 21300000, guid: 6a16987719636ea4e856b628f23152d4, type: 3}
-  shieldIcon: {fileID: 21300000, guid: fc05381cf8481fa4faf8302023d327ef, type: 3}
+  flagIcon: {fileID: 21300000, guid: 58d188519190e49179197aadfceae7ad, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 58d188519190e49179197aadfceae7ad, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: abee968a8121ac844a9e7f3f00130d4d, type: 3}
-  isTropicalNatives: 1
-  leaderSprite: {fileID: 21300000, guid: 30325819f512a8748bb9fe3da83d2098, type: 3}
+  townIcon: {fileID: 21300000, guid: 0bef8ef1ba76647d798f3210aed74789, type: 3}
+  isTropicalNatives: 0
+  leaderSprite: {fileID: 21300000, guid: a645b619a229c42029b21ae1c430d455, type: 3}
