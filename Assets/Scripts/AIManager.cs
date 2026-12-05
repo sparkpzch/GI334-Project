@@ -52,33 +52,34 @@ public class AIManager : MonoBehaviour
 
             for (int i = 0; i < faction.Units.Count; i++)
             {
-                GameManager.instance.SelectAiUnit(faction.Units[i]);
+                Unit aiUnit = faction.Units[i];
+                if (aiUnit == null) continue;
 
-                if (faction.Units[i].Visible)
-                    CameraController.instance.MoveCamera(faction.Units[i].CurPos);
+                GameManager.instance.SelectAiUnit(aiUnit);
 
-                if (faction.Units[i].UnitStatus == UnitStatus.OnBoard)
+                if (aiUnit.Visible)
+                    CameraController.instance.MoveCamera(aiUnit.CurPos);
+
+                if (aiUnit.UnitStatus == UnitStatus.OnBoard)
                     continue;
-                //Debug.Log("Move");
-                AutoMoveToHex(faction.Units[i]);
+
+                AutoMoveToHex(aiUnit);
 
                 yield return new WaitForSeconds(0.1f);
             }
         }
         GameManager.instance.GameTurn++;
-        //New Turn Dialog and Focus on Player's unit
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        //Debug.Log("Release Mouse");
-        //Debug.Log("New Turn");
 
         GameManager.instance.StartNewTurn();
     }
 
     public void StartAITurn()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        // Never lock or hide the cursor during AI turns: dialogs/events can open mid-turn and need mouse input.
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         StartCoroutine(EnemyUnitMoves());
     }
 

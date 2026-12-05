@@ -80,7 +80,9 @@ public class TutorialManager : MonoBehaviour
         if (cardRoot != null)
         {
             cardRoot.SetActive(true);
-            cardRoot.transform.SetAsLastSibling();
+            // Keep below full-screen TownPanel/EuropePanel/Dialogs instead of SetAsLastSibling()
+            if (cardRoot.transform.parent != null)
+                cardRoot.transform.SetSiblingIndex(Mathf.Min(4, cardRoot.transform.parent.childCount - 1));
         }
     }
 

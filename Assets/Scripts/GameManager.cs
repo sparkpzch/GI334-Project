@@ -632,8 +632,33 @@ public class GameManager : MonoBehaviour
 
         if (faction == playerFaction)
         {
+            bool wasFirst = !firstColonyFounded;
             if (!firstColonyFounded)
                 firstColonyFounded = true;
+
+            // Nation Passive: Great Britain (+2 starting colonists on first colony)
+            int bonusColonists = NationBonusService.GetFirstColonyBonusColonists(faction.Nation, wasFirst);
+            for (int c = 0; c < bonusColonists; c++)
+                SpawnFreeColonistInTown(town);
+            if (bonusColonists > 0)
+            {
+                AlertBannerController.Show(
+                    AlertSeverity.Success,
+                    "Roanoke Pioneer Charter",
+                    $"{town.TownName} started with +{bonusColonists} bonus Free Colonists!",
+                    6f);
+            }
+
+            // Nation Passive: Portugal (free Rum Distiller's House on first colony)
+            if (NationBonusService.GetFirstColonyFreeBuilding(faction.Nation, wasFirst).HasValue)
+            {
+                AlertBannerController.Show(
+                    AlertSeverity.Success,
+                    "First Colony Founding",
+                    $"{town.TownName} received a free Rum Distiller's House and +30% faster construction!",
+                    6f);
+            }
+
             OnColonyFounded?.Invoke(town);
             OnGameStateChanged?.Invoke();
         }
@@ -777,6 +802,7 @@ public class GameManager : MonoBehaviour
         EuropeManager.instance.UpdateShipInTransitTurn();
 
         Debug.Log("End Turn");
+        AudioManager.Play(SfxId.EndTurn, 0.75f);
         playerTurn = false;
         OnTurnEnded?.Invoke(gameTurn);
         OnGameStateChanged?.Invoke();
@@ -999,6 +1025,7 @@ public class GameManager : MonoBehaviour
         {
             CombatAnimator.EnsureExists().PlayCombatSequence(attacker, defender, winner, loser, () =>
             {
+                ApplyNationCombatVictoryBounties(winner, loser);
                 SetupDeadUnit(loser);
                 ShowMilitaryResultDialog(winner, loser);
                 OnGameStateChanged?.Invoke();
@@ -1008,6 +1035,41 @@ public class GameManager : MonoBehaviour
         {
             SetupDeadUnit(loser);
             ShowMilitaryResultDialog(winner, loser);
+        }
+    }
+
+    private void ApplyNationCombatVictoryBounties(Unit winnerUnit, Unit loserUnit)
+    {
+        if (winnerUnit == null || loserUnit == null || winnerUnit.Faction != playerFaction)
+            return;
+
+        // Spanish Empire: Ransom Room of Cajamarca (+150 Gold vs indigenous forces)
+        bool defeatedNative = loserUnit.Faction != null && !loserUnit.Faction.IsEuropean;
+        int ransomGold = NationBonusService.GetNativeCombatRansomGold(playerFaction.Nation, defeatedNative);
+        if (ransomGold > 0)
+        {
+            playerFaction.Money += ransomGold;
+            AudioManager.Play(SfxId.Coin, 0.85f);
+            AlertBannerController.Show(
+                AlertSeverity.Success,
+                "Ransom Room of Cajamarca",
+                $"Victory over {loserUnit.Faction.Nation} yielded +{ransomGold} Gold ransom!",
+                5.5f);
+        }
+
+        // Kingdom of Portugal: Anti-Corsair Coastal Patrol (+100 Gold & +20 Lumber vs ships)
+        var (bountyGold, bountyLumber) = NationBonusService.GetNavalVictoryBounty(playerFaction.Nation, loserUnit.UnitType == UnitType.Naval);
+        if (bountyGold > 0)
+        {
+            playerFaction.Money += bountyGold;
+            if (playerFaction.Towns != null && playerFaction.Towns.Count > 0 && playerFaction.Towns[0] != null)
+                playerFaction.Towns[0].Warehouse[NationBonusService.PRODUCT_LUMBER] += bountyLumber;
+            AudioManager.Play(SfxId.Coin, 0.85f);
+            AlertBannerController.Show(
+                AlertSeverity.Success,
+                "Anti-Corsair Coastal Patrol",
+                $"Sinking the enemy vessel awarded +{bountyGold} Gold and +{bountyLumber} Lumber!",
+                5.5f);
         }
     }
 

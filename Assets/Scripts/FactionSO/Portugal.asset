@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Portugal
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 4
-  leaderName: Tome de Sousa
+  leaderName: Martim Afonso de Sousa
   isEuropean: 1
   flagIcon: {fileID: 21300000, guid: 9c629630db6e690469b5a1c511d7bd1d, type: 3}
   shieldIcon: {fileID: 21300000, guid: d2af3e5dfdd781b4698ea81d033f9b11, type: 3}
@@ -21,3 +21,25 @@ MonoBehaviour:
   townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
   leaderSprite: {fileID: 21300000, guid: fca4d9de575f64d74aacafccee43efcc, type: 3}
+  displayNationTitle: Kingdom of Portugal
+  leaderTitleAndYears: "Martim Afonso de Sousa, 1500\u20131564"
+  leaderBiography: "A naval commander commissioned by King John III to lead a royal fleet to expel French corsairs, demarcate the Rio de la Plata basin, and establish the first permanent settlement in Brazil (S\xE3o Vicente, 1532) while pioneering commercial sugarcane cultivation."
+  homePortName: Lisbon
+  nationAccentColor: {r: 0.12156863, g: 0.47843137, b: 0.3529412, a: 1}
+  playstyleTag: Maritime Empire & Sugar Trade
+  difficultyLevel: 2
+  leaderTraits:
+  - title: First Colony Founding
+    description: Upon founding your first colony, immediately receive 1 free Rum Distiller's House (sugar processing) and construct all infrastructure in that colony +30% faster.
+  - title: Anti-Corsair Coastal Patrol
+    description: Armed warships gain +25% Combat Strength in battle. Sinking an enemy vessel awards +100 Gold and +20 Lumber.
+  economyTitle: Casa da India & Feitoria Outposts
+  economyBullets:
+  - Portugal establishes fortified coastal trading posts (Feitorias) to channel prized Sugar and Brazilwood Lumber directly back to Lisbon.
+  - Transatlantic sales of Sugar and Lumber yield +35% Gold in European ports.
+  uniqueUnitName: Nau
+  uniqueUnitSubtitle: Portuguese Great Carrack
+  uniqueUnitDescription: A large ocean-going carrack built with exceptional durability, granting full immunity to deep-ocean Atlantic Storm cargo loss while transporting colonists and colonial commodities across continents.
+  kingCommissionQuote: "By royal commission of King John III of Portugal, Admiral Martim Afonso de Sousa is ordered to patrol the American coast, pioneer commercial sugarcane estates at S\xE3o Vicente, and guard the Crown's transatlantic feitorias."
+  departureQuote: From the Tagus estuary of Lisbon, master shipwrights launch your storm-hardened expedition vessel. Sugar planters, navigators, and naval gunners salute the Crown as the anchor rises.
+  openingMandateGoods: <color=#D9B46E>Sugar</color> (+35% Casa da India bonus), <color=#D9B46E>Rum</color>, and <color=#D9B46E>Lumber</color> (+35%)

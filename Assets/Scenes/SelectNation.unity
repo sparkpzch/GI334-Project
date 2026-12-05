@@ -151,10 +151,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1716314638}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1620, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &32901908
 MonoBehaviour:
@@ -2083,10 +2083,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 188587030}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1620, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &726692348
 MonoBehaviour:
@@ -2410,12 +2410,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -2484,15 +2484,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18720d37b8f34314fa1e2e648a1c821c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectNation
+  nationProfiles:
+  - {fileID: 11400000, guid: 3121f396706cea149998e23b76f71e8e, type: 2}
+  - {fileID: 11400000, guid: 82bf968be29fad64e8d8d879bc7e50f7, type: 2}
+  - {fileID: 11400000, guid: 9494655ab541b354fb666769a1b301bd, type: 2}
+  - {fileID: 11400000, guid: f09dcfbc7ce8142468ffe391c9431ce8, type: 2}
+  - {fileID: 11400000, guid: 54fcc94b89c11434dac7a23720b68bc0, type: 2}
   leaderSprites:
   - {fileID: 21300000, guid: 944ee931d79bf4be09d1e57d47d143cf, type: 3}
   - {fileID: 21300000, guid: b5c2f2f04e4aa417196a60f98c2515f6, type: 3}
   - {fileID: 21300000, guid: ab26aaa1c91dc46ac9099cdd2af9e99c, type: 3}
   - {fileID: 21300000, guid: efa86e3c18b764146abed5c1554c87de, type: 3}
   - {fileID: 21300000, guid: fca4d9de575f64d74aacafccee43efcc, type: 3}
-  leaderImage: {fileID: 593175736}
+  flagSprites:
+  - {fileID: 21300000, guid: 6e2c57d67f410a140a78ae2ee45d72e0, type: 3}
+  - {fileID: 21300000, guid: ca50055e0f42e724c850b57b40341526, type: 3}
+  - {fileID: 21300000, guid: 5fdd9b40a1e76ce4fb72bc44a68ec27c, type: 3}
+  - {fileID: 21300000, guid: b8f79c2d55171fd4d9a118c48719c85f, type: 3}
+  - {fileID: 21300000, guid: 9c629630db6e690469b5a1c511d7bd1d, type: 3}
+  selectionBackdrop: {fileID: 21300000, guid: b241b8578e75b491e81fd2dbb969bffe, type: 3}
+  royalCommissionBg: {fileID: 21300000, guid: 8749818e0561a45f591f9569c320deb6, type: 3}
+  prepareToLeaveBg: {fileID: 21300000, guid: 67e4536ade9bf493aa2e11168d67bde7, type: 3}
+  leftThePortBg: {fileID: 21300000, guid: 1bfe7fea829af4e73b2e6c845c7d9659, type: 3}
   nextScene: Map01
+  mainMenuScene: MainMenu
   index: 0
+  leaderImage: {fileID: 593175736}
   blackPanel: {fileID: 1367631183}
   panels:
   - {fileID: 1906666014}
@@ -2530,10 +2547,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1906666015}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1620, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &966982023
 MonoBehaviour:

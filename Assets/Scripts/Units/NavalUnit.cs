@@ -48,8 +48,9 @@ public class NavalUnit : Unit
         flagSprite.sprite = fact.ShieldIcon;
 
         unitName = data.unitName;
-        movePointMax = data.movePointMax;
-        movePoint = data.movePointMax;
+        int navalBonus = fact != null ? NationBonusService.GetNavalMovementBonus(fact.Nation) : 0;
+        movePointMax = data.movePointMax + navalBonus;
+        movePoint = movePointMax;
         strength = data.strength;
         visualRange = data.visualRange;
         unitSprite.sprite = data.shipIcon;
@@ -62,6 +63,9 @@ public class NavalUnit : Unit
     public override void PrepareMoveToHex(Hex targetHex) //Begin to move by RC or AI auto movement
     {
         base.PrepareMoveToHex(targetHex);
+
+        if (faction == gameMgr.PlayerFaction && targetHex != null && targetHex.HexType == HexType.Ocean)
+            AudioManager.Play(SfxId.Sail, 0.55f);
 
         if (targetHex.HexType != HexType.Ocean)
         {

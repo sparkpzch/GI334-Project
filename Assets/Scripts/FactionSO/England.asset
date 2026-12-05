@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: England
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 0
-  leaderName: Lord William
+  leaderName: Sir Walter Raleigh
   isEuropean: 1
   flagIcon: {fileID: 21300000, guid: 6e2c57d67f410a140a78ae2ee45d72e0, type: 3}
   shieldIcon: {fileID: 21300000, guid: 20f0a7ffff7fc8d4ca6beaed23b4ff4a, type: 3}
@@ -21,3 +21,25 @@ MonoBehaviour:
   townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
   leaderSprite: {fileID: 21300000, guid: 944ee931d79bf4be09d1e57d47d143cf, type: 3}
+  displayNationTitle: Great Britain
+  leaderTitleAndYears: "Sir Walter Raleigh, 1552\u20131618"
+  leaderBiography: An English nobleman, explorer, and favorite of Queen Elizabeth I, who was granted a Royal Charter to explore and establish the Roanoke Colony in Virginia and led an expedition to the Orinoco River basin in South America in search of the legendary city of gold.
+  homePortName: Plymouth
+  nationAccentColor: {r: 0.7019608, g: 0.14901961, b: 0.18039216, a: 1}
+  playstyleTag: Exploration & Cash Crops
+  difficultyLevel: 1
+  leaderTraits:
+  - title: Roanoke Pioneer Charter
+    description: Founding the first colony on a new continent costs -30% Tools (14 instead of 20) and immediately starts with +2 Population (Free Colonists).
+  - title: The Golden Quest of Manoa (El Dorado)
+    description: Reconnaissance expeditions gain +100% Gold and Science rewards from discovering Natural Wonders and ancient ruins.
+  economyTitle: Virginia Tobacco & Merchant Adventurers
+  economyBullets:
+  - "England focuses on exporting commercial cash crops\u2014such as Tobacco and Cotton\u2014back to Europe to generate massive profits."
+  - Cash crop exports (Tobacco / Cotton) yield +35% Gold when sold via sea trade routes back to Europe.
+  uniqueUnitName: Virginia Long-Rifle Ranger
+  uniqueUnitSubtitle: Colonial Recon Marksman
+  uniqueUnitDescription: A ranger equipped with a rifled long gun, possessing +1 Range compared to standard infantry and the ability to snipe from stealth without revealing their position while in forest terrain.
+  kingCommissionQuote: By Royal Charter of Her Majesty Queen Elizabeth I, Sir Walter Raleigh is commissioned to establish the Roanoke settlement in Virginia, cultivate rich Tobacco and Cotton plantations, and claim new realms for the English Crown.
+  departureQuote: At Plymouth Harbor, English pioneers and royal veterans stow muskets, axes, and royal charter seals aboard your Caravel. The Merchant Adventurers await your first shipment of Virginia cash crops.
+  openingMandateGoods: <color=#D9B46E>Tobacco</color> (+35% English bonus), <color=#D9B46E>Cotton</color> (+35%), and <color=#D9B46E>Sugar</color>

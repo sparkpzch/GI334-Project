@@ -32,6 +32,8 @@ public class CrownCompassHUDController : MonoBehaviour
     private GameObject colonyListDrawer;
     private Transform colonyListContent;
     private readonly List<GameObject> colonyRows = new List<GameObject>();
+    private GameObject nationBonusPopover;
+    private TMP_Text nationBonusText;
 
     public static event System.Action OnHelpRequested;
 
@@ -64,12 +66,58 @@ public class CrownCompassHUDController : MonoBehaviour
         if (gm != null)
         {
             gm.OnGameStateChanged += RefreshAll;
-            gm.OnUnitSelected += _ => RefreshInspector();
-            gm.OnTurnEnded += _ => RefreshAll();
+            gm.OnUnitSelected += HandleUnitSelected;
+            gm.OnTurnEnded += HandleTurnEnded;
         }
+        AudioManager.OnAudioSettingsChanged += RefreshAudioButton;
 
         RefreshAll();
     }
+
+    void Update()
+    {
+        if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            HandleEscapeKey();
+        }
+    }
+
+    private void HandleEscapeKey()
+    {
+        if (AudioSettingsModalController.Instance != null && AudioSettingsModalController.Instance.IsOpen)
+            return; // AudioSettingsModal handles its own Escape
+        if (ConfirmDialogController.Instance != null && ConfirmDialogController.Instance.IsOpen)
+        {
+            ConfirmDialogController.Instance.Close();
+            return;
+        }
+        if (CombatAnalysisPanelController.Instance != null && CombatAnalysisPanelController.Instance.IsOpen)
+        {
+            CombatAnalysisPanelController.Instance.Close();
+            return;
+        }
+        if (nationBonusPopover != null && nationBonusPopover.activeSelf)
+        {
+            nationBonusPopover.SetActive(false);
+            return;
+        }
+        if (colonyListDrawer != null && colonyListDrawer.activeSelf)
+        {
+            colonyListDrawer.SetActive(false);
+            return;
+        }
+        var ui = UIManager.instance;
+        if (ui != null)
+        {
+            if (ui.InEurope) { ui.ToggleEuropePanel(false); return; }
+            if (ui.TownPanel != null && ui.TownPanel.activeInHierarchy) { ui.ToggleTownPanel(false); return; }
+            if (ui.OrderPanel != null && ui.OrderPanel.activeInHierarchy) { ui.ToggleOrderPanel(false); return; }
+        }
+        AudioSettingsModalController.OpenModal();
+    }
+
+    private void HandleUnitSelected(Unit _) => RefreshInspector();
+    private void HandleTurnEnded(int _) => RefreshAll();
 
     void OnDestroy()
     {
@@ -77,8 +125,10 @@ public class CrownCompassHUDController : MonoBehaviour
         if (gm != null)
         {
             gm.OnGameStateChanged -= RefreshAll;
-            gm.OnTurnEnded -= _ => RefreshAll();
+            gm.OnUnitSelected -= HandleUnitSelected;
+            gm.OnTurnEnded -= HandleTurnEnded;
         }
+        AudioManager.OnAudioSettingsChanged -= RefreshAudioButton;
     }
 
     private static void EnsureSiblingController<T>(Transform canvasTransform, string name) where T : Component
@@ -123,12 +173,12 @@ public class CrownCompassHUDController : MonoBehaviour
         nationCrestImg = crestGo.AddComponent<Image>();
         nationCrestImg.preserveAspect = true;
 
-        nationLabel = CreateTopText(topBarRoot.transform, "NationText", 0.045f, 0.17f, 15, FontStyles.Bold, UIThemePalette.BrushedGold);
-        yearTurnText = CreateTopText(topBarRoot.transform, "YearTurnText", 0.17f, 0.30f, 14, FontStyles.Bold, UIThemePalette.Parchment);
-        goldText = CreateTopText(topBarRoot.transform, "GoldText", 0.30f, 0.40f, 14, FontStyles.Bold, UIThemePalette.BrushedGold);
-        popFoodText = CreateTopText(topBarRoot.transform, "PopFoodText", 0.40f, 0.54f, 14, FontStyles.Bold, UIThemePalette.StatusGreen);
-        militaryColonyText = CreateTopText(topBarRoot.transform, "MilitaryText", 0.54f, 0.67f, 13, FontStyles.Normal, UIThemePalette.Parchment);
-        crossesText = CreateTopText(topBarRoot.transform, "CrossesText", 0.67f, 0.76f, 13, FontStyles.Normal, UIThemePalette.ParchmentMuted);
+        nationLabel = CreateTopText(topBarRoot.transform, "NationText", 0.036f, 0.215f, 14, FontStyles.Bold, UIThemePalette.BrushedGold);
+        yearTurnText = CreateTopText(topBarRoot.transform, "YearTurnText", 0.22f, 0.33f, 14, FontStyles.Bold, UIThemePalette.Parchment);
+        goldText = CreateTopText(topBarRoot.transform, "GoldText", 0.335f, 0.42f, 14, FontStyles.Bold, UIThemePalette.BrushedGold);
+        popFoodText = CreateTopText(topBarRoot.transform, "PopFoodText", 0.425f, 0.555f, 14, FontStyles.Bold, UIThemePalette.StatusGreen);
+        militaryColonyText = CreateTopText(topBarRoot.transform, "MilitaryText", 0.56f, 0.675f, 13, FontStyles.Normal, UIThemePalette.Parchment);
+        crossesText = CreateTopText(topBarRoot.transform, "CrossesText", 0.68f, 0.76f, 13, FontStyles.Normal, UIThemePalette.ParchmentMuted);
 
         EuropeQuickBtn = CreateTopButton(topBarRoot.transform, "EuropeBtn", "Europe [E]", 0.765f, 0.835f, UIThemePalette.PanelCard, () =>
         {
@@ -145,16 +195,29 @@ public class CrownCompassHUDController : MonoBehaviour
             AudioManager.Play(SfxId.Click, 0.7f);
             OnHelpRequested?.Invoke();
         });
-        var audioBtn = CreateTopButton(topBarRoot.transform, "AudioBtn", "SFX", 0.96f, 0.995f, UIThemePalette.PanelCard, () =>
+        var audioBtn = CreateTopButton(topBarRoot.transform, "AudioBtn", "AUDIO", 0.955f, 0.996f, UIThemePalette.PanelCard, () =>
         {
-            var am = AudioManager.EnsureExists();
-            if (am != null)
-            {
-                am.SetMuted(!am.IsMuted);
-                RefreshAudioButton();
-            }
+            AudioManager.Play(SfxId.Click, 0.7f);
+            AudioSettingsModalController.Toggle();
         });
         audioBtnLabel = audioBtn.GetComponentInChildren<TMP_Text>();
+
+        // Clickable overlay on Nation Crest + Label to inspect Nation Passive Bonuses
+        var nationClickBtnGo = new GameObject("NationBonusTrigger");
+        nationClickBtnGo.transform.SetParent(topBarRoot.transform, false);
+        var ncRt = nationClickBtnGo.AddComponent<RectTransform>();
+        ncRt.anchorMin = new Vector2(0f, 0f);
+        ncRt.anchorMax = new Vector2(0.215f, 1f);
+        ncRt.offsetMin = Vector2.zero;
+        ncRt.offsetMax = Vector2.zero;
+        var ncImg = nationClickBtnGo.AddComponent<UnityEngine.UI.Image>();
+        ncImg.color = new Color(0f, 0f, 0f, 0f);
+        var ncBtn = nationClickBtnGo.AddComponent<UnityEngine.UI.Button>();
+        ncBtn.onClick.AddListener(() =>
+        {
+            AudioManager.Play(SfxId.ParchmentOpen, 0.65f);
+            ToggleNationBonusPopover();
+        });
 
         // --- 2. CIV VI/VII BOTTOM-LEFT UNIT / CITY INSPECTOR CARD ---
         inspectorRoot = new GameObject("UnitCityInspectorCard");
@@ -211,12 +274,54 @@ public class CrownCompassHUDController : MonoBehaviour
         unitAbilityText = CreateCardText(inspectorRoot.transform, "UnitAbility", new Vector2(104f, -64f), new Vector2(274f, 42f), 12, FontStyles.Normal, UIThemePalette.ParchmentMuted);
         tileCityInfoText = CreateCardText(inspectorRoot.transform, "TileCityInfo", new Vector2(12f, -108f), new Vector2(366f, 52f), 12, FontStyles.Normal, UIThemePalette.Parchment);
 
-        // --- 3. COLONY QUICK-JUMP DRAWER ---
+        // --- 3. COLONY QUICK-JUMP DRAWER & NATION BONUS POPOVER ---
         BuildColonyDrawer(canvasTransform);
+        BuildNationBonusPopover(canvasTransform);
 
         // Keep topBar below modal overlays/TownPanel/EuropePanel so full-screen screens cover cleanly
         topBarRoot.transform.SetSiblingIndex(0);
         inspectorRoot.transform.SetSiblingIndex(1);
+    }
+
+    private void BuildNationBonusPopover(Transform canvasTransform)
+    {
+        nationBonusPopover = new GameObject("NationBonusPopover");
+        nationBonusPopover.transform.SetParent(canvasTransform, false);
+        var rt = nationBonusPopover.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(14f, -58f);
+        rt.sizeDelta = new Vector2(460f, 195f);
+
+        nationBonusPopover.AddComponent<UnityEngine.UI.Image>().color = UIThemePalette.DeepTeal;
+        var outl = nationBonusPopover.AddComponent<Outline>();
+        outl.effectColor = UIThemePalette.BrushedGold;
+        outl.effectDistance = new Vector2(1.5f, -1.5f);
+
+        nationBonusText = CreateCardText(nationBonusPopover.transform, "BonusBody", new Vector2(14f, -12f), new Vector2(432f, 170f), 14, FontStyles.Normal, UIThemePalette.Parchment);
+        nationBonusText.lineSpacing = 4f;
+        nationBonusPopover.SetActive(false);
+    }
+
+    public void HidePopovers()
+    {
+        if (nationBonusPopover != null) nationBonusPopover.SetActive(false);
+        if (colonyListDrawer != null) colonyListDrawer.SetActive(false);
+    }
+
+    private void ToggleNationBonusPopover()
+    {
+        if (nationBonusPopover == null) return;
+        bool next = !nationBonusPopover.activeSelf;
+        nationBonusPopover.SetActive(next);
+        if (next)
+        {
+            var gm = GameManager.instance;
+            if (gm != null && gm.PlayerFaction != null && nationBonusText != null)
+                nationBonusText.text = NationBonusService.GetHudSummaryTooltip(gm.PlayerFaction.Nation);
+            nationBonusPopover.transform.SetAsLastSibling();
+        }
     }
 
     private void BuildColonyDrawer(Transform canvasTransform)
@@ -337,7 +442,7 @@ public class CrownCompassHUDController : MonoBehaviour
         var pf = gm.PlayerFaction;
         if (pf.ShieldIcon != null) nationCrestImg.sprite = pf.ShieldIcon;
 
-        string leader = string.IsNullOrEmpty(pf.LeaderName) ? pf.Nation.ToString() : $"{pf.Nation} ({pf.LeaderName})";
+        string leader = string.IsNullOrEmpty(pf.LeaderName) ? pf.DisplayNationName : $"{pf.DisplayNationName} • {pf.LeaderName}";
         nationLabel.text = leader;
 
         string season = Seasons[(Mathf.Max(1, gm.GameTurn) - 1) % Seasons.Length];
@@ -387,8 +492,8 @@ public class CrownCompassHUDController : MonoBehaviour
     {
         if (audioBtnLabel == null) return;
         bool muted = AudioManager.Instance != null && AudioManager.Instance.IsMuted;
-        audioBtnLabel.text = muted ? "MUTE" : "SFX";
-        audioBtnLabel.color = muted ? UIThemePalette.StatusRed : UIThemePalette.StatusGreen;
+        audioBtnLabel.text = muted ? "MUTE" : "AUDIO";
+        audioBtnLabel.color = muted ? UIThemePalette.StatusRed : UIThemePalette.BrushedGold;
     }
 
     public void RefreshInspector()

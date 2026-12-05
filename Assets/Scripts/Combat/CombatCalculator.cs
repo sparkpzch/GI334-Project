@@ -103,7 +103,9 @@ public static class CombatCalculator
         HexType defenderTerrain,
         bool defenderHasForest,
         bool defenderInTown,
-        bool defenderTownHasStockade)
+        bool defenderTownHasStockade,
+        Nation? attackerNation = null,
+        Nation? defenderNation = null)
     {
         var data = new CombatPreviewData
         {
@@ -226,6 +228,19 @@ public static class CombatCalculator
             }
         }
 
+        NationBonusService.ApplyCombatModifiers(
+            attackerNation,
+            defenderNation,
+            attacker,
+            defender,
+            defenderTerrain,
+            defenderInTown,
+            defenderTownHasStockade,
+            data.AttackerModifiers,
+            data.DefenderModifiers,
+            ref atkPct,
+            ref defPct);
+
         data.EffectiveAttackerStrength = Mathf.Max(0.5f, attacker.BaseStrength * (1f + atkPct / 100f));
         data.EffectiveDefenderStrength = Mathf.Max(0.5f, defender.BaseStrength * (1f + defPct / 100f));
 
@@ -243,7 +258,9 @@ public static class CombatCalculator
         bool hasForest = dHex != null && dHex.HasForest;
         bool inTown = dHex != null && dHex.HasTown && dHex.Town != null;
         bool hasStockade = inTown && dHex.Town.HasBuilding(BuildingType.Stockade);
-        return Evaluate(aSnap, dSnap, terrain, hasForest, inTown, hasStockade);
+        Nation? atkNation = attacker != null && attacker.Faction != null ? (Nation?)attacker.Faction.Nation : null;
+        Nation? defNation = defender != null && defender.Faction != null ? (Nation?)defender.Faction.Nation : null;
+        return Evaluate(aSnap, dSnap, terrain, hasForest, inTown, hasStockade, atkNation, defNation);
     }
 
     public static bool ResolveAttackerWins(CombatPreviewData preview, System.Random rng = null)

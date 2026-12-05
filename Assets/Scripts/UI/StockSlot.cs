@@ -69,12 +69,15 @@ public class StockSlot : MonoBehaviour, IDropHandler
         if (uiMgr.InEurope && qty >= 50)
         {
             int bidPrice = EUMgr.EuropeStocks[productId].BidPrice;
-            int totalGold = qty * bidPrice;
+            float mult = NationBonusService.GetEuropeSaleMultiplier(gameMgr.PlayerFaction.Nation, productId);
+            int totalGold = Mathf.RoundToInt(qty * bidPrice * mult);
+            string bonusTag = NationBonusService.GetEuropeSaleBonusLabel(gameMgr.PlayerFaction.Nation, productId);
+            string bonusNote = string.IsNullOrEmpty(bonusTag) ? string.Empty : $"\nIncludes {bonusTag}!";
             string productName = gameMgr.ProductData[productId].productName;
             // Restore quantity temporarily while waiting for player confirmation
             ConfirmDialogController.ShowConfirm(
                 "Confirm Bulk Cargo Sale",
-                $"Sell {qty} {productName} at {bidPrice} gold each for a total of {totalGold} gold?",
+                $"Sell {qty} {productName} at {bidPrice} gold each for a total of {totalGold} gold?{bonusNote}",
                 $"Sell (+{totalGold}g)",
                 () => CompleteDropSell(ship, productId, qty, cargoDrag, obj),
                 "Cancel",
@@ -95,7 +98,10 @@ public class StockSlot : MonoBehaviour, IDropHandler
 
         if (uiMgr.InEurope)
         {
-            int earned = qty * EUMgr.EuropeStocks[pid].BidPrice;
+            float mult = NationBonusService.GetEuropeSaleMultiplier(gameMgr.PlayerFaction.Nation, pid);
+            int earned = Mathf.RoundToInt(qty * EUMgr.EuropeStocks[pid].BidPrice * mult);
+            string bonusTag = NationBonusService.GetEuropeSaleBonusLabel(gameMgr.PlayerFaction.Nation, pid);
+            string bonusSuffix = string.IsNullOrEmpty(bonusTag) ? string.Empty : $" ({bonusTag})";
             gameMgr.PlayerFaction.Money += earned;
             uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlotsEurope);
             uiMgr.UpdateMoneyEuropeText();
@@ -109,7 +115,7 @@ public class StockSlot : MonoBehaviour, IDropHandler
             AlertBannerController.Show(
                 AlertSeverity.Success,
                 "Cargo Sold",
-                $"Sold {qty} {productName} for +{earned} gold.");
+                $"Sold {qty} {productName} for +{earned} gold{bonusSuffix}.");
 
             gameMgr.NotifyFirstSaleCompleted(pid, qty, earned);
         }

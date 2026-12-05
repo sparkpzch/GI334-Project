@@ -25,6 +25,10 @@ public class Faction : MonoBehaviour
     public Nation Nation { get { return nation; } }
 
     [SerializeField]
+    private FactionData factionData;
+    public FactionData Data { get { return factionData; } }
+
+    [SerializeField]
     private bool isEuropean;
     public bool IsEuropean { get { return isEuropean; } }
 
@@ -84,20 +88,14 @@ public class Faction : MonoBehaviour
     private bool atPeaceWithPlayer = true;
     public bool AtPeaceWithPlayer { get { return atPeaceWithPlayer; } set { atPeaceWithPlayer = value; } }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public string DisplayNationName =>
+        factionData != null && !string.IsNullOrEmpty(factionData.displayNationTitle)
+            ? factionData.displayNationTitle
+            : nation.ToString();
 
     public void FactionInit(FactionData data)
     {
+        factionData = data;
         nation = data.nation;
         isEuropean = data.isEuropean;
         flagIcon = data.flagIcon;

@@ -82,6 +82,7 @@ public class EuropeManager : MonoBehaviour
 
     public void AllowToGoToEurope()
     {
+        AudioManager.Play(SfxId.Sail, 0.85f);
         ShipInTransit shipInTransit = new ShipInTransit(curShip, EUROPE_DISTANCE);
         shipsToEurope.Add(shipInTransit);
 
@@ -184,17 +185,24 @@ public class EuropeManager : MonoBehaviour
         switch (evt)
         {
             case VoyageEventType.AtlanticStorm:
+                AudioManager.Play(SfxId.Storm, 0.85f);
+                bool portugalImmune = GameManager.instance != null && GameManager.instance.PlayerFaction != null &&
+                    NationBonusService.IsImmuneToStormCargoLoss(GameManager.instance.PlayerFaction.Nation);
+                string stormNote = portugalImmune
+                    ? "\n\n<color=#5FD18B>Portuguese Nau Immunity:</color> Your deep-ocean hull protects all cargo from storm loss!"
+                    : string.Empty;
                 ConfirmDialogController.ShowConfirm(
                     $"Atlantic Storm — {ship.UnitName}",
-                    $"A violent gale strikes {ship.UnitName} while sailing {direction}. Drop anchor to ride it out safely (+1 turn), or push full sail at risk of cargo loss?",
+                    $"A violent gale strikes {ship.UnitName} while sailing {direction}. Drop anchor to ride it out safely (+1 turn), or push full sail at risk of cargo loss?{stormNote}",
                     "Ride Out Storm (+1 Turn)",
-                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(true, voyageRng)),
-                    "Push Full Sail (Risk Cargo)",
-                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(false, voyageRng)),
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(true, voyageRng), isStorm: true),
+                    portugalImmune ? "Push Full Sail (Cargo Protected)" : "Push Full Sail (Risk Cargo)",
+                    () => ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveStorm(false, voyageRng), isStorm: true),
                     AlertSeverity.Warning);
                 return true;
 
             case VoyageEventType.PirateAmbush:
+                AudioManager.Play(SfxId.Alert, 0.85f);
                 int money = GameManager.instance.PlayerFaction.Money;
                 ConfirmDialogController.ShowThreeChoice(
                     $"Pirate Ambush — {ship.UnitName}",
@@ -209,23 +217,39 @@ public class EuropeManager : MonoBehaviour
                 return true;
 
             case VoyageEventType.TradeWinds:
+                AudioManager.Play(SfxId.Sail, 0.7f);
                 ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveTradeWinds());
                 return true;
 
             case VoyageEventType.Castaways:
+                AudioManager.Play(SfxId.ColonyBell, 0.65f);
                 ApplyVoyageOutcome(transit, VoyageEventSystem.ResolveCastaways(ship.HasFreeSlot));
                 return true;
         }
         return false;
     }
 
-    private void ApplyVoyageOutcome(ShipInTransit transit, VoyageEventOutcome outcome)
+    private void ApplyVoyageOutcome(ShipInTransit transit, VoyageEventOutcome outcome, bool isStorm = false)
     {
+        string summary = outcome.Summary;
+        AlertSeverity severity = outcome.Severity;
         if (transit != null && transit.Ship != null)
         {
             transit.TurnLeft = Mathf.Max(1, transit.TurnLeft + outcome.TurnDelta);
             if (outcome.CargoLossFraction > 0f)
-                transit.Ship.ApplyCargoLossFraction(outcome.CargoLossFraction);
+            {
+                bool stormImmune = isStorm && GameManager.instance != null && GameManager.instance.PlayerFaction != null &&
+                    NationBonusService.IsImmuneToStormCargoLoss(GameManager.instance.PlayerFaction.Nation);
+                if (stormImmune)
+                {
+                    summary = "Portuguese Nau hull braved the Atlantic gale on schedule with zero cargo lost!";
+                    severity = AlertSeverity.Success;
+                }
+                else
+                {
+                    transit.Ship.ApplyCargoLossFraction(outcome.CargoLossFraction);
+                }
+            }
 
             if (outcome.GrantCastawayColonist && transit.Ship.HasFreeSlot)
             {
@@ -243,7 +267,7 @@ public class EuropeManager : MonoBehaviour
             UIManager.instance.UpdateMoneyEuropeText();
         }
 
-        AlertBannerController.Show(outcome.Severity, "Voyage Report", outcome.Summary, 6f);
+        AlertBannerController.Show(severity, "Voyage Report", summary, 6f);
         GameManager.instance.NotifyGameStateChanged();
     }
 
@@ -258,11 +282,12 @@ public class EuropeManager : MonoBehaviour
         europeStocks[i].UpdatePrice(diffPrice);
 
         if (notify && diffPrice != 0)
-            DialogManager.instance.PriceChangeNotification(i, europeStocks[i].BidPrice);
+            DialogManager.instance.PriceChangeNotification(i, europeStocks[i].BidPrice, diffPrice);
     }
 
     public void AllowToGoToNewWorld(NavalUnit ship)
     {
+        AudioManager.Play(SfxId.Sail, 0.85f);
         ShipInTransit shipInTransit = new ShipInTransit(ship, EUROPE_DISTANCE);
 
         if (!shipsFromEurope.Contains(shipInTransit))

@@ -262,6 +262,13 @@ public class UIManager : MonoBehaviour
             DestroyAllShipIcons();
             DisableAllCargoSlots(cargoSlots);
             DeleteAllCargoDragsInSlots(cargoSlots);
+            AudioManager.Play(SfxId.Click, 0.65f);
+        }
+        else
+        {
+            ShipDetailPanelController.HidePanel();
+            CrownCompassHUDController.Instance?.HidePopovers();
+            AudioManager.Play(SfxId.ParchmentOpen, 0.75f);
         }
         townPanel.SetActive(show);
     }
@@ -585,12 +592,18 @@ public class UIManager : MonoBehaviour
             DisableAllCargoSlots(cargoSlotsEurope);
             europePanel.SetActive(false);
             inEurope = false;
+            AudioManager.Play(SfxId.Click, 0.65f);
+            AudioManager.PlayMusic(BgmId.NewWorld, 1.0f);
         }
         else
         {
+            ShipDetailPanelController.HidePanel();
+            CrownCompassHUDController.Instance?.HidePopovers();
             townPanel.SetActive(false);
             europePanel.SetActive(true);
             inEurope = true;
+            AudioManager.Play(SfxId.ParchmentOpen, 0.75f);
+            AudioManager.PlayMusic(BgmId.EuropePort, 1.0f);
 
             SetupShipsToEurope(EuropeManager.instance.ShipsToEurope);
             SetupShipsFromEurope(EuropeManager.instance.ShipsFromEurope);

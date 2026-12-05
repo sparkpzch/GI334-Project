@@ -91,7 +91,11 @@ public class Town : MonoBehaviour, IPointerClickHandler
 
         if (fact.IsEuropean)
         {
-            townName = ColonialTownNames[nextTownNameIndex % ColonialTownNames.Length];
+            string[] nationNames = NationBonusService.GetColonialTownNames(fact.Nation);
+            int idx = fact.Towns != null ? fact.Towns.Count : nextTownNameIndex;
+            townName = idx < nationNames.Length
+                ? nationNames[idx]
+                : ColonialTownNames[nextTownNameIndex % ColonialTownNames.Length];
             nextTownNameIndex++;
         }
         else
@@ -104,6 +108,15 @@ public class Town : MonoBehaviour, IPointerClickHandler
         warehouse[5] = 20; // Starter Lumber for Carpenters
 
         InitializeBuildings();
+
+        // Kingdom of Portugal — First Colony Founding: 1 free sugar processing building
+        bool isFirstColony = fact.IsEuropean && (fact.Towns == null || fact.Towns.Count == 0);
+        var freeBuilding = NationBonusService.GetFirstColonyFreeBuilding(fact.Nation, isFirstColony);
+        if (freeBuilding.HasValue)
+        {
+            var st = TownEconomyProcessor.FindState(buildingStates, freeBuilding.Value);
+            if (st != null) st.isBuilt = true;
+        }
     }
 
     private void InitializeBuildings()
@@ -244,6 +257,7 @@ public class Town : MonoBehaviour, IPointerClickHandler
         int pop = GetPopulationCount();
         var euMgr = EuropeManager.instance;
 
+        bool isFirstColony = faction.Towns != null && faction.Towns.Count > 0 && faction.Towns[0] == this;
         var report = TownEconomyProcessor.ProcessTurn(
             townName,
             warehouse,
@@ -255,14 +269,17 @@ public class Town : MonoBehaviour, IPointerClickHandler
             IsCoastal(),
             ref activeConstruction,
             ref constructionProgress,
-            euMgr != null ? (pid => euMgr.EuropeStocks[pid].BidPrice) : null);
+            euMgr != null ? (pid => euMgr.EuropeStocks[pid].BidPrice) : null,
+            faction.Nation,
+            isFirstColony);
 
         LastTurnReport = report;
         crossNum = report.CrossesProduced;
         bellNum = report.BellsProduced;
 
-        if (report.GoldFromCustomHouse > 0)
-            faction.Money += report.GoldFromCustomHouse;
+        int totalGoldGain = report.GoldFromCustomHouse + report.GoldFromNationToll;
+        if (totalGoldGain > 0)
+            faction.Money += totalGoldGain;
 
         if (faction == gameManager.PlayerFaction)
         {
@@ -284,6 +301,7 @@ public class Town : MonoBehaviour, IPointerClickHandler
                     ? $"{townName} ran out of food and lost 1 colonist! Assign a Farmer immediately."
                     : $"{townName} has a Food deficit ({report.FoodProduced} produced vs {report.FoodConsumed} consumed). Workshop output halved (-50%).";
                 AlertBannerController.Show(AlertSeverity.Error, $"Starvation in {townName}", detail, 6f);
+                DialogManager.instance?.ShowColonyStarvationAdvice(townName);
             }
 
             if (report.CompletedBuilding.HasValue)
@@ -294,6 +312,19 @@ public class Town : MonoBehaviour, IPointerClickHandler
                     AlertSeverity.Success,
                     "Construction Complete",
                     $"{townName} finished building {bName}!");
+                DialogManager.instance?.ShowFirstBuildingCompletedAdvice(townName, bName);
+            }
+
+            // Contextual Trade Advice if any export warehouse slot reaches >= 85% cap
+            int whCap = GetWarehouseCap();
+            int nearFullThreshold = Mathf.FloorToInt(whCap * 0.85f);
+            for (int p = 1; p < 14; p++)
+            {
+                if (warehouse[p] >= nearFullThreshold && gameManager.ProductData != null && p < gameManager.ProductData.Length)
+                {
+                    DialogManager.instance?.ShowWarehouseNearFullAdvice(townName, gameManager.ProductData[p].productName);
+                    break;
+                }
             }
 
             if (report.TrainedExpert)

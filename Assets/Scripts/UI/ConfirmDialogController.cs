@@ -234,6 +234,8 @@ public class ConfirmDialogController : MonoBehaviour
         tertiaryLabel.text = opt3Text;
         tertiaryBtn.gameObject.SetActive(!string.IsNullOrEmpty(opt3Text));
 
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         modalRoot.transform.SetAsLastSibling();
         modalRoot.SetActive(true);
     }

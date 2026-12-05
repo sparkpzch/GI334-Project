@@ -107,6 +107,8 @@ public class ShipDetailPanelController : MonoBehaviour
         manifestText = CreateLabel(panelRoot.transform, "Manifest", new Vector2(12f, -112f), new Vector2(306f, 78f), 12, FontStyles.Normal, UIThemePalette.ParchmentMuted);
         manifestText.textWrappingMode = TextWrappingModes.Normal;
 
+        // Keep ShipDetailCard inside the HUD layer (below TownPanel, EuropePanel, Dialogs, and Splashes)
+        panelRoot.transform.SetSiblingIndex(Mathf.Min(4, parent.childCount - 1));
         panelRoot.SetActive(false);
     }
 
@@ -130,6 +132,13 @@ public class ShipDetailPanelController : MonoBehaviour
 
     public static void ShowShip(NavalUnit ship)
     {
+        // Never float map HUD ShipDetailCard on top of full-screen EuropePanel or TownPanel
+        var ui = UIManager.instance;
+        if (ui != null && (ui.InEurope || (ui.TownPanel != null && ui.TownPanel.activeInHierarchy)))
+        {
+            HidePanel();
+            return;
+        }
         var inst = EnsureExists();
         if (inst == null) return;
         inst.Bind(ship);
@@ -203,6 +212,8 @@ public class ShipDetailPanelController : MonoBehaviour
         }
         manifestText.text = sb.ToString();
 
+        if (panelRoot.transform.parent != null)
+            panelRoot.transform.SetSiblingIndex(Mathf.Min(4, panelRoot.transform.parent.childCount - 1));
         panelRoot.SetActive(true);
     }
 

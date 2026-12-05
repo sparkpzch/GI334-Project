@@ -160,6 +160,9 @@ public class LandUnit : Unit
 
     public void BuildSettlement()
     {
+        bool isFirstColony = faction != null && faction.Towns.Count == 0;
+        int toolCost = faction != null ? NationBonusService.GetBuildSettlementToolCost(faction.Nation, isFirstColony) : 20;
+
         var check = ValidationService.ValidateBuildSettlement(
             landUnitType,
             unitStatus,
@@ -167,7 +170,8 @@ public class LandUnit : Unit
             curHex.HasForest,
             curHex.HasTown,
             gameMgr.CheckIfAroundHexHasTown(curHex),
-            toolsNum);
+            toolsNum,
+            toolCost);
 
         if (!check.Allowed)
         {
@@ -177,15 +181,16 @@ public class LandUnit : Unit
         }
 
         unitStatus = UnitStatus.Building;
-        toolsNum -= 20;
+        toolsNum -= toolCost;
         ChangeStatusIcon();
         if (faction == gameMgr.PlayerFaction)
         {
             AudioManager.Play(SfxId.ColonyBell, 0.85f);
+            string discountNote = toolCost < 20 ? " (Roanoke Pioneer Charter -30%)" : string.Empty;
             AlertBannerController.Show(
                 AlertSeverity.Success,
                 "Founding Colony",
-                $"{unitName} is establishing a settlement (-20 tools, {toolsNum} left). Finishes next turn.");
+                $"{unitName} is establishing a settlement (-{toolCost} tools{discountNote}, {toolsNum} left). Finishes next turn.");
             gameMgr.NotifyBuildSettlementOrder(this);
         }
     }

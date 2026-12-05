@@ -33,6 +33,7 @@ public struct TownTurnReport
     public int CrossesProduced;
     public int BellsProduced;
     public int GoldFromCustomHouse;
+    public int GoldFromNationToll;
     public BuildingType? CompletedBuilding;
     public bool TrainedExpert;
 }
@@ -70,7 +71,9 @@ public static class TownEconomyProcessor
         bool isCoastal,
         ref BuildingType? activeConstruction,
         ref int constructionProgress,
-        Func<int, int> getEuropeBidPrice = null)
+        Func<int, int> getEuropeBidPrice = null,
+        Nation? nation = null,
+        bool isFirstColony = false)
     {
         var report = new TownTurnReport
         {
@@ -92,9 +95,18 @@ public static class TownEconomyProcessor
             report.FoodProduced += 2;
 
         warehouse[0] += report.FoodProduced;
+        float silverMult = nation.HasValue ? NationBonusService.GetSilverYieldMultiplier(nation.Value) : 1f;
         for (int i = 1; i < 8; i++)
         {
-            warehouse[i] = Mathf.Min(cap, warehouse[i] + rawYieldThisTurn[i]);
+            int rawAmt = rawYieldThisTurn[i];
+            if (i == NationBonusService.PRODUCT_SILVER && rawAmt > 0 && silverMult > 1f)
+                rawAmt = Mathf.CeilToInt(rawAmt * silverMult);
+            warehouse[i] = Mathf.Min(cap, warehouse[i] + rawAmt);
+        }
+
+        if (nation.HasValue)
+        {
+            report.GoldFromNationToll = NationBonusService.GetPassiveColonyTollGold(nation.Value, isCoastal || hasDock);
         }
 
         // 2. Food Consumption, Colony Growth & Starvation
@@ -209,7 +221,9 @@ public static class TownEconomyProcessor
                 {
                     int excess = warehouse[pid] - 50;
                     warehouse[pid] = 50;
-                    report.GoldFromCustomHouse += excess * Mathf.Max(1, getEuropeBidPrice(pid));
+                    float saleMult = nation.HasValue ? NationBonusService.GetEuropeSaleMultiplier(nation.Value, pid) : 1f;
+                    int unitGold = Mathf.Max(1, getEuropeBidPrice(pid));
+                    report.GoldFromCustomHouse += Mathf.RoundToInt(excess * unitGold * saleMult);
                 }
             }
         }
@@ -221,7 +235,11 @@ public static class TownEconomyProcessor
             TownBuildingState targetState = FindState(states, activeConstruction.Value);
             if (targetData != null && targetState != null && !targetState.isBuilt)
             {
-                constructionProgress += report.HammersProduced;
+                float buildMult = nation.HasValue
+                    ? NationBonusService.GetConstructionHammerMultiplier(nation.Value, activeConstruction.Value, isFirstColony)
+                    : 1f;
+                int effectiveHammers = Mathf.CeilToInt(report.HammersProduced * buildMult);
+                constructionProgress += effectiveHammers;
                 bool hasTools = targetData.toolCost <= 0 || warehouse[14] >= targetData.toolCost;
                 if (constructionProgress >= targetData.hammerCost && hasTools)
                 {

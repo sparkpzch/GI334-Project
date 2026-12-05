@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: France
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 1
-  leaderName: Marquis de Frontenac
+  leaderName: Jacques Cartier
   isEuropean: 1
   flagIcon: {fileID: 21300000, guid: ca50055e0f42e724c850b57b40341526, type: 3}
   shieldIcon: {fileID: 21300000, guid: 72223a6d43aaad1429a74b09ff528ade, type: 3}
@@ -21,3 +21,25 @@ MonoBehaviour:
   townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
   leaderSprite: {fileID: 21300000, guid: b5c2f2f04e4aa417196a60f98c2515f6, type: 3}
+  displayNationTitle: Kingdom of France
+  leaderTitleAndYears: "Jacques Cartier, 1491\u20131557"
+  leaderBiography: A Breton navigator commissioned by King Francis I in 1534 to lead a fleet exploring northern territories in search of a shortcut to Asia. He discovered the Gulf of Saint Lawrence and the Saint Lawrence River, officially introducing the name "Canada" to refer to this region.
+  homePortName: Saint-Malo
+  nationAccentColor: {r: 0.16862746, g: 0.35686275, b: 0.61960787, a: 1}
+  playstyleTag: Naval Speed & River Control
+  difficultyLevel: 2
+  leaderTraits:
+  - title: Saint Lawrence Gateway
+    description: Cities settled at river mouths gain +50% faster Border Expansion and immediately reveal visibility along the entire adjacent river.
+  - title: Northwest Passage Ambition
+    description: All naval vessels navigate cold or icy waters with no movement penalty and gain +2 Naval Movement across the seas.
+  economyTitle: River Fortress Network
+  economyBullets:
+  - France focuses on establishing strategic outposts along riverways and coasts to control traffic and trade.
+  - Coastal colonies and river forts collect a +15 Gold toll per turn and grant +25% Defense to allied units garrisoned inside.
+  uniqueUnitName: Compagnies Franches de la Marine
+  uniqueUnitSubtitle: Independent Colonial Marine Companies
+  uniqueUnitDescription: A colonial marine infantry force under the French Naval Ministry, specialized in guerrilla tactics and able to cross rivers and marshlands with no movement penalty.
+  kingCommissionQuote: By royal mandate of King Francis I of France, navigator Jacques Cartier is dispatched to chart the Saint Lawrence waterways, seek the Northwest Passage, and build a prosperous fortress network across New France.
+  departureQuote: In the walled port of Saint-Malo, swift French mariners rig the Caravel for high-speed Atlantic passage. Traders and trappers stand ready to open the great northern rivers.
+  openingMandateGoods: <color=#D9B46E>Furs</color>, <color=#D9B46E>Coats</color>, and <color=#D9B46E>Sugar</color> along strategic coastal ports

@@ -170,7 +170,8 @@ public static class ValidationService
         bool hasForest,
         bool hasTown,
         bool hasAdjacentTown,
-        int toolsNum)
+        int toolsNum,
+        int requiredTools = 20)
     {
         if (hasTown)
             return ActionValidationResult.Fail(
@@ -211,11 +212,11 @@ public static class ValidationService
                 "Colonies cannot be founded directly adjacent to another colony or native village.",
                 "Move at least two tiles away from existing settlements.");
 
-        if (toolsNum < 20)
+        if (toolsNum < requiredTools)
             return ActionValidationResult.Fail(
                 AlertSeverity.Error,
                 "Not Enough Tools",
-                $"Founding a colony requires 20 tools, but this Pioneer only carries {toolsNum} tools.",
+                $"Founding a colony requires {requiredTools} tools, but this Pioneer only carries {toolsNum} tools.",
                 "Buy Tools in Europe or forge them in a Blacksmith's House.");
 
         return ActionValidationResult.Ok();

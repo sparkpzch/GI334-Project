@@ -27,6 +27,8 @@ public class TownBuildingPanelController : MonoBehaviour
     public static TownBuildingPanelController Instance { get; private set; }
 
     private RectTransform containerRoot;
+    private RectTransform viewportRect;
+    private GridLayoutGroup gridLayout;
     private Transform scrollContent;
     private TMP_Text summaryHeaderText;
     private TMP_Text constructionStatusText;
@@ -65,6 +67,14 @@ public class TownBuildingPanelController : MonoBehaviour
 
     private void BuildUI(Transform parent)
     {
+        // Hide legacy BuildingPanel underneath so old mockups never bleed through ColonyBuildingsPanel
+        var contentPanel = parent.Find("ContentPanel");
+        if (contentPanel != null)
+        {
+            var oldBld = contentPanel.Find("BuildingPanel");
+            if (oldBld != null) oldBld.gameObject.SetActive(false);
+        }
+
         var panelGo = new GameObject("ColonyBuildingsPanel");
         panelGo.transform.SetParent(parent, false);
         containerRoot = panelGo.AddComponent<RectTransform>();
@@ -116,9 +126,10 @@ public class TownBuildingPanelController : MonoBehaviour
         vpRt.offsetMin = Vector2.zero;
         vpRt.offsetMax = Vector2.zero;
         viewportGo.AddComponent<RectMask2D>();
-        var vpImg = viewportGo.AddComponent<Image>();
+        var vpImg = viewportGo.AddComponent<UnityEngine.UI.Image>();
         vpImg.color = new Color(0, 0, 0, 0.01f);
         scrollRect.viewport = vpRt;
+        viewportRect = vpRt;
 
         var contentGo = new GameObject("Content");
         contentGo.transform.SetParent(viewportGo.transform, false);
@@ -128,18 +139,30 @@ public class TownBuildingPanelController : MonoBehaviour
         cRt.pivot = new Vector2(0.5f, 1f);
         cRt.sizeDelta = new Vector2(0f, 900f);
 
-        var grid = contentGo.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(310f, 92f);
-        grid.spacing = new Vector2(10f, 8f);
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 2;
-        grid.padding = new RectOffset(4, 4, 4, 4);
+        gridLayout = contentGo.AddComponent<GridLayoutGroup>();
+        gridLayout.cellSize = new Vector2(460f, 94f);
+        gridLayout.spacing = new Vector2(10f, 8f);
+        gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        gridLayout.constraintCount = 2;
+        gridLayout.padding = new RectOffset(6, 6, 6, 6);
 
         var fitter = contentGo.AddComponent<ContentSizeFitter>();
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         scrollRect.content = cRt;
         scrollContent = contentGo.transform;
+    }
+
+    private void UpdateResponsiveGridCellWidth()
+    {
+        if (gridLayout == null || viewportRect == null) return;
+        Canvas.ForceUpdateCanvases();
+        float available = viewportRect.rect.width - gridLayout.padding.left - gridLayout.padding.right - gridLayout.spacing.x;
+        if (available > 300f)
+        {
+            float cellW = Mathf.Floor(available * 0.5f);
+            gridLayout.cellSize = new Vector2(cellW, 96f);
+        }
     }
 
     public void BindTown(Town town)
@@ -152,6 +175,8 @@ public class TownBuildingPanelController : MonoBehaviour
     {
         if (activeTown == null || scrollContent == null)
             return;
+
+        UpdateResponsiveGridCellWidth();
 
         foreach (var go in spawnedCards)
             Destroy(go);

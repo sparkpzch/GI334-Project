@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Spain
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 2
-  leaderName: Don Hernan
+  leaderName: Francisco Pizarro
   isEuropean: 1
   flagIcon: {fileID: 21300000, guid: 5fdd9b40a1e76ce4fb72bc44a68ec27c, type: 3}
   shieldIcon: {fileID: 21300000, guid: 47f5edac5184433449c7ef408ac3cd72, type: 3}
@@ -21,3 +21,25 @@ MonoBehaviour:
   townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
   leaderSprite: {fileID: 21300000, guid: ab26aaa1c91dc46ac9099cdd2af9e99c, type: 3}
+  displayNationTitle: Spanish Empire
+  leaderTitleAndYears: "Francisco Pizarro, 1478\u20131541"
+  leaderBiography: "A Conquistador commander granted the Capitulaci\xF3n de Toledo by Emperor Charles V to lead the conquest of the Inca Empire in the Andes Mountains, capture the city of Cusco, and found Lima, the capital of the Viceroyalty of Peru."
+  homePortName: Seville
+  nationAccentColor: {r: 0.6509804, g: 0.15686275, b: 0.15686275, a: 1}
+  playstyleTag: Highland Silver & Conquest
+  difficultyLevel: 2
+  leaderTraits:
+  - title: Ransom Room of Cajamarca
+    description: Capturing a major settlement or defeating indigenous forces grants a massive +150 Gold ransom directly to the royal treasury.
+  - title: High Andes March
+    description: Infantry and cavalry move across mountainous terrain with ease and receive a +25% Defense bonus when stationed on Mountains or Hills.
+  economyTitle: "Viceroyalty of Silver & Potos\xED Vein"
+  economyBullets:
+  - Spain controls vast silver deposits in the South American highlands, repatriating wealth through the Royal Fifth (Quinto Real) tax system.
+  - Silver mines yield +60% more Silver output per turn across Spanish colonies and stabilize royal finances.
+  uniqueUnitName: Rodelero
+  uniqueUnitSubtitle: Sword and Buckler Veteran
+  uniqueUnitDescription: An armored melee infantry unit equipped with a steel sword and buckler shield, specialized in close-quarters combat within chokepoints, mountain passes, and fortified defenses, dealing +35% bonus damage against spearmen and archers.
+  kingCommissionQuote: "Under the Capitulaci\xF3n de Toledo sealed by Emperor Charles V, Francisco Pizarro is empowered to march across the highlands, claim the fabled Potos\xED silver veins, and expand the Viceroyalty of Spain."
+  departureQuote: Along the Guadalquivir docks of Seville, conquistadors and royal assay masters load arms and mining gear aboard your vessel. Glory and mountain silver await across the sea.
+  openingMandateGoods: "<color=#D9B46E>Silver</color> (+60% Potos\xED yield), <color=#D9B46E>Sugar</color>, and <color=#D9B46E>Tobacco</color>"

@@ -166,6 +166,9 @@ public class AlertBannerController : MonoBehaviour
         bannerRoot.transform.SetAsLastSibling();
         bannerRoot.SetActive(true);
 
+        if (severity == AlertSeverity.Warning || severity == AlertSeverity.Error)
+            AudioManager.Play(SfxId.Alert, 0.65f);
+
         if (hideRoutine != null)
             StopCoroutine(hideRoutine);
 

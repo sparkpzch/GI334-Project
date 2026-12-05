@@ -21,3 +21,25 @@ MonoBehaviour:
   townIcon: {fileID: 21300000, guid: 49928fdc3cdb64ba7b8d42160f459c47, type: 3}
   isTropicalNatives: 0
   leaderSprite: {fileID: 21300000, guid: efa86e3c18b764146abed5c1554c87de, type: 3}
+  displayNationTitle: Dutch Republic
+  leaderTitleAndYears: "Peter Stuyvesant, 1612\u20131672"
+  leaderBiography: Director-General of New Netherland, appointed by the Dutch West India Company (WIC) and the States-General of the Netherlands. He laid out the city plan, constructed defensive city walls (the origin of Wall Street), and developed New Amsterdam into an international trading hub.
+  homePortName: Amsterdam
+  nationAccentColor: {r: 0.8784314, g: 0.47843137, b: 0.12156863, a: 1}
+  playstyleTag: Commerce & Fortified Ports
+  difficultyLevel: 1
+  leaderTraits:
+  - title: Wall Street Fortification
+    description: City Stockades and defensive walls in colonial settlements are constructed +50% faster, securing prosperous merchant ports.
+  - title: Commercial Order
+    description: Reduces Unrest in colonial cities by 50% and increases custom duty revenue on all European trade sales by +20% Gold.
+  economyTitle: Cosmopolitan Trading Hub
+  economyBullets:
+  - Dutch colonies welcome merchants and immigrants of diverse backgrounds to drive maritime commerce.
+  - Colonial port cities grow faster from connected trade routes and can support +2 additional Luxury Resources per market.
+  uniqueUnitName: Burgher Militia Guard
+  uniqueUnitSubtitle: Civic Musketeer Garrison
+  uniqueUnitDescription: A civilian musketeer militia stationed in colonial cities. Requires no per-turn maintenance while garrisoned in friendly territory and gains a +40% Defense bonus when defending behind Stockade walls.
+  kingCommissionQuote: Appointed Director-General by the Dutch West India Company and the States-General, Peter Stuyvesant is charged with fortifying New Amsterdam and turning the colony into the wealthiest free-trading hub of the Atlantic.
+  departureQuote: At the bustling wharves of Amsterdam, WIC merchants inspect cargo manifests while civic guards and pioneers board your expedition ship. Every guilder invested shall return twofold.
+  openingMandateGoods: <color=#D9B46E>all European exports</color> (+20% Dutch Commercial Order duty bonus)

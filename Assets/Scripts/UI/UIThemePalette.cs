@@ -50,14 +50,26 @@ public static class UIThemePalette
         }
 
         var all = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        // Prefer an active ScreenSpaceOverlay root canvas WITH a GraphicRaycaster (never the SceneTransitionController curtain)
         foreach (var c in all)
         {
-            if (c != null && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay)
+            if (c != null && c.isRootCanvas && c.isActiveAndEnabled &&
+                c.renderMode == RenderMode.ScreenSpaceOverlay &&
+                c.GetComponent<SceneTransitionController>() == null &&
+                c.GetComponent<UnityEngine.UI.GraphicRaycaster>() != null)
                 return c;
         }
         foreach (var c in all)
         {
-            if (c != null && c.isRootCanvas && c.renderMode != RenderMode.WorldSpace)
+            if (c != null && c.isRootCanvas &&
+                c.GetComponent<SceneTransitionController>() == null &&
+                c.renderMode != RenderMode.WorldSpace &&
+                c.GetComponent<UnityEngine.UI.GraphicRaycaster>() != null)
+                return c;
+        }
+        foreach (var c in all)
+        {
+            if (c != null && c.isRootCanvas && c.GetComponent<SceneTransitionController>() == null)
                 return c;
         }
         return all.Length > 0 ? all[0] : null;
