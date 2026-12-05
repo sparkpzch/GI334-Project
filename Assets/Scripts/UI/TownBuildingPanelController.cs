@@ -73,6 +73,18 @@ public class TownBuildingPanelController : MonoBehaviour
         {
             var oldBld = contentPanel.Find("BuildingPanel");
             if (oldBld != null) oldBld.gameObject.SetActive(false);
+
+            // Replace harsh pure-black TerrainPanel backdrop with warm DeepTeal + BrushedGold frame
+            var terrainPanel = contentPanel.Find("TerrainPanel");
+            if (terrainPanel != null)
+            {
+                var tpImg = terrainPanel.GetComponent<Image>();
+                if (tpImg != null) tpImg.color = new Color32(12, 34, 46, 232);
+                var tpOutl = terrainPanel.GetComponent<Outline>();
+                if (tpOutl == null) tpOutl = terrainPanel.gameObject.AddComponent<Outline>();
+                tpOutl.effectColor = UIThemePalette.BrushedGold;
+                tpOutl.effectDistance = new Vector2(1.5f, -1.5f);
+            }
         }
 
         var panelGo = new GameObject("ColonyBuildingsPanel");
@@ -408,7 +420,7 @@ public class TownBuildingPanelController : MonoBehaviour
         txt.fontStyle = style;
         txt.color = color;
         txt.alignment = align;
-        txt.overflowMode = TextOverflowModes.Ellipsis;
+        txt.overflowMode = TextOverflowModes.Truncate;
         return txt;
     }
 

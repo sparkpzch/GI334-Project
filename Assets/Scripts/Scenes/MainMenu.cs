@@ -68,19 +68,25 @@ public class MainMenu : MonoBehaviour
         if (loadGameButton != null)
         {
             loadGameButton.onClick.RemoveAllListeners();
-            loadGameButton.interactable = false;
+            bool hasSave = SaveGameManager.HasSaveFile();
+            loadGameButton.interactable = hasSave;
             var lbl = loadGameButton.GetComponentInChildren<TMP_Text>(true);
             if (lbl != null)
             {
-                lbl.text = "Load Game (No Save)";
-                lbl.color = UIThemePalette.ParchmentMuted;
+                lbl.text = SaveGameManager.GetSaveSummaryLabel();
+                lbl.color = hasSave ? UIThemePalette.Parchment : UIThemePalette.ParchmentMuted;
             }
             var img = loadGameButton.GetComponent<UnityEngine.UI.Image>();
             if (img != null)
             {
                 var c = img.color;
-                c.a = 0.55f;
+                c.a = hasSave ? 1f : 0.55f;
                 img.color = c;
+            }
+            if (hasSave)
+            {
+                loadGameButton.onClick.AddListener(LoadSavedGame);
+                EnsureFeedback(loadGameButton.gameObject);
             }
         }
 
@@ -110,8 +116,19 @@ public class MainMenu : MonoBehaviour
 
     public void LoadNextScene()
     {
+        Settings.loadSavedGameOnStart = false;
         AudioManager.Play(SfxId.StartVoyage, 0.75f);
         SceneTransitionController.LoadScene(string.IsNullOrEmpty(nextScene) ? "SelectNation" : nextScene);
+    }
+
+    public void LoadSavedGame()
+    {
+        var meta = SaveGameManager.PeekMetadata();
+        if (meta == null) return;
+        Settings.playerNationId = meta.playerNationId;
+        Settings.loadSavedGameOnStart = true;
+        AudioManager.Play(SfxId.StartVoyage, 0.8f);
+        SceneTransitionController.LoadScene("Map01");
     }
 
     public void OpenOptions()

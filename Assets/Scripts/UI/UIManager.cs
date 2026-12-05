@@ -268,7 +268,9 @@ public class UIManager : MonoBehaviour
         {
             ShipDetailPanelController.HidePanel();
             CrownCompassHUDController.Instance?.HidePopovers();
+            AlertBannerController.Instance?.Hide();
             AudioManager.Play(SfxId.ParchmentOpen, 0.75f);
+            if (townPanel != null) townPanel.transform.SetAsLastSibling();
         }
         townPanel.SetActive(show);
     }
@@ -428,9 +430,10 @@ public class UIManager : MonoBehaviour
         int consumed = GameManager.instance.CurTown.GetFoodConsumptionPerTurn();
         int net = produced - consumed;
         string sign = net >= 0 ? "+" : "";
+
+        // Hide cramped legacy FoodText on the far-left edge; ColonyBuildingsPanel HeaderBar shows exact Food net cleanly.
         foodText.text = $"{produced} (-{consumed} = {sign}{net})";
-        foodText.color = net < 0 ? UIThemePalette.StatusRed : (net == 0 ? UIThemePalette.StatusAmber : UIThemePalette.StatusGreen);
-        foodText.gameObject.SetActive(true);
+        foodText.gameObject.SetActive(false);
 
         for (int i = 0; i < produced; i++)
         {

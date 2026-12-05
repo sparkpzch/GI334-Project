@@ -32,6 +32,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField]
     private int oceanEdgeIndex;
+    public int OceanEdgeIndex { get { return oceanEdgeIndex; } set { oceanEdgeIndex = value; } }
 
     [SerializeField]
     private Faction playerFaction;
@@ -174,6 +175,13 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         SetUpFaction();
+        if (Settings.loadSavedGameOnStart && SaveGameManager.HasSaveFile())
+        {
+            Settings.loadSavedGameOnStart = false;
+            if (SaveGameManager.LoadIntoGame(this))
+                return;
+        }
+
         SelectPlayerFaction();
         DetermineOcean();
         GenerateAllHexes();
@@ -1348,5 +1356,140 @@ public class GameManager : MonoBehaviour
             DialogManager.instance.ToggleMakeLandfallEvent(true);
             firstTimeMakeLandfall = true;
         }
+    }
+
+    public void RebuildHexesFromSave(List<HexSaveRecord> records)
+    {
+        foreach (var rec in records)
+        {
+            if (rec.x < 0 || rec.x >= WIDTH || rec.y < 0 || rec.y >= HEIGHT) continue;
+            Vector3 hexPos = grid.GetCellCenterWorld(new Vector3Int(rec.x, rec.y));
+            GameObject hexObj = Instantiate(hexPrefab, hexPos, Quaternion.identity, hexParent);
+            Hex hex = hexObj.GetComponent<Hex>();
+            int dataIdx = Mathf.Clamp(rec.hexType, 0, hexData.Length - 1);
+            hex.HexInit(rec.x, rec.y, hexPos, this, dataIdx);
+            if (rec.hasForest && !hex.HasForest)
+                hex.SetForest(true);
+            else if (!rec.hasForest && hex.HasForest)
+                hex.ClearForest();
+            if (rec.isDiscovered)
+                hex.DiscoverHex();
+            allHexes[rec.x, rec.y] = hex;
+        }
+    }
+
+    public void RestorePlayerTownFromSave(TownSaveRecord rec)
+    {
+        if (rec.x < 0 || rec.x >= WIDTH || rec.y < 0 || rec.y >= HEIGHT) return;
+        Hex hex = allHexes[rec.x, rec.y];
+        if (hex == null) return;
+
+        GameObject obj = Instantiate(townPrefab, hex.Pos, Quaternion.identity, playerFaction.TownParent);
+        Town town = obj.GetComponent<Town>();
+        town.TownInit(this, playerFaction);
+        town.TownName = rec.townName;
+        town.CurHex = hex;
+        town.CurPos = hex.Pos;
+        hex.HasTown = true;
+        hex.Town = town;
+
+        if (rec.warehouse != null)
+            Array.Copy(rec.warehouse, town.Warehouse, Mathf.Min(16, rec.warehouse.Length));
+        town.CrossNum = rec.crossNum;
+        town.BellNum = rec.bellNum;
+        town.ActiveConstruction = rec.activeConstruction >= 0 ? (BuildingType?)((BuildingType)rec.activeConstruction) : null;
+        town.ConstructionProgress = rec.constructionProgress;
+
+        if (rec.builtBuildingTypes != null)
+        {
+            var builtSet = new HashSet<int>(rec.builtBuildingTypes);
+            foreach (var bs in town.BuildingStates)
+                bs.isBuilt = builtSet.Contains((int)bs.buildingType);
+        }
+
+        playerFaction.Towns.Add(town);
+        hex.DiscoverHex();
+        foreach (Hex adj in HexCalculator.GetHexAround(allHexes, hex))
+            adj.DiscoverHex();
+    }
+
+    public NavalUnit RestorePlayerNavalUnitFromSave(UnitSaveRecord rec)
+    {
+        if (rec.x < 0 || rec.x >= WIDTH || rec.y < 0 || rec.y >= HEIGHT) return null;
+        Hex hex = allHexes[rec.x, rec.y];
+        if (hex == null) return null;
+
+        int idx = Mathf.Clamp(rec.subTypeIndex, 0, navalUnitData.Length - 1);
+        GameObject obj = Instantiate(navalUnitPrefab, hex.Pos, Quaternion.identity, playerFaction.UnitParent);
+        NavalUnit ship = obj.GetComponent<NavalUnit>();
+        ship.UnitInit(this, playerFaction, navalUnitData[idx]);
+        ship.SetupPosition(hex);
+        ship.MovePoint = rec.movePoint;
+        ship.UnitStatus = (UnitStatus)rec.unitStatus;
+        ship.Visible = true;
+        if (rec.cargoProductIds != null && rec.cargoAmounts != null)
+        {
+            int count = Mathf.Min(rec.cargoProductIds.Count, rec.cargoAmounts.Count);
+            for (int i = 0; i < count; i++)
+                ship.CargoList.Add(new Cargo(rec.cargoProductIds[i], rec.cargoAmounts[i]));
+        }
+        playerFaction.Units.Add(ship);
+        ClearDarkFogAroundUnit(ship);
+        return ship;
+    }
+
+    public LandUnit RestorePlayerLandUnitFromSave(UnitSaveRecord rec, NavalUnit hostShip)
+    {
+        if (rec.x < 0 || rec.x >= WIDTH || rec.y < 0 || rec.y >= HEIGHT) return null;
+        Hex hex = allHexes[rec.x, rec.y];
+        if (hex == null) return null;
+
+        int idx = Mathf.Clamp(rec.subTypeIndex, 0, landUnitData.Length - 1);
+        Transform parent = hostShip != null ? hostShip.PassengerParent.transform : playerFaction.UnitParent;
+        GameObject obj = Instantiate(landUnitPrefab, hex.Pos, Quaternion.identity, parent);
+        LandUnit unit = obj.GetComponent<LandUnit>();
+        unit.UnitInit(this, UIManager.instance, playerFaction, landUnitData[idx]);
+        unit.SetupPosition(hex);
+        unit.MovePoint = rec.movePoint;
+        unit.ToolsNum = rec.toolsNum;
+        unit.HasMusket = rec.hasMusket;
+        unit.HasHorse = rec.hasHorse;
+        unit.UnitStatus = (UnitStatus)rec.unitStatus;
+        unit.Visible = true;
+
+        if (hostShip != null && unit.UnitStatus == UnitStatus.OnBoard)
+        {
+            unit.TransportShip = hostShip;
+            hostShip.Passengers.Add(unit);
+            obj.SetActive(false);
+        }
+        else if (unit.UnitStatus == UnitStatus.WorkInTown || unit.UnitStatus == UnitStatus.WorkInField || unit.UnitStatus == UnitStatus.Hidden)
+        {
+            obj.SetActive(false);
+        }
+
+        playerFaction.Units.Add(unit);
+        ClearDarkFogAroundUnit(unit);
+        return unit;
+    }
+
+    public void PopulateRivalAndNativeFactionsForLoadedGame()
+    {
+        int interval = HEIGHT / 5;
+        int n = HEIGHT;
+        for (int i = 0; i < 5; i++)
+        {
+            n -= Random.Range(5, interval);
+            int yPos = Mathf.Clamp(n, 2, HEIGHT - 3);
+            if (factions[i] == playerFaction) continue;
+            GenerateEuropeanShip(factions[i], yPos);
+            if (factions[i].Units.Count > 0 && factions[i].Units[0] is NavalUnit rivalShip)
+            {
+                GeneratePassengerUnit(factions[i], rivalShip.CurHex, 1, false, rivalShip);
+                GeneratePassengerUnit(factions[i], rivalShip.CurHex, 2, false, rivalShip);
+            }
+        }
+        GenerateAllNativeTowns();
+        GenerateAllNativeUnits();
     }
 }

@@ -43,6 +43,7 @@ public class AIManager : MonoBehaviour
 
     private IEnumerator EnemyUnitMoves()
     {
+        int hiddenBatchCount = 0;
         foreach (Faction faction in GameManager.instance.Factions)
         {
             GameManager.instance.ResetAllUnits(faction);
@@ -57,15 +58,28 @@ public class AIManager : MonoBehaviour
 
                 GameManager.instance.SelectAiUnit(aiUnit);
 
-                if (aiUnit.Visible)
-                    CameraController.instance.MoveCamera(aiUnit.CurPos);
-
                 if (aiUnit.UnitStatus == UnitStatus.OnBoard)
                     continue;
 
+                bool isVisibleToPlayer = aiUnit.Visible;
+                if (isVisibleToPlayer)
+                    CameraController.instance.MoveCamera(aiUnit.CurPos);
+
                 AutoMoveToHex(aiUnit);
 
-                yield return new WaitForSeconds(0.1f);
+                if (isVisibleToPlayer || aiUnit.Visible)
+                {
+                    yield return new WaitForSeconds(0.1f);
+                }
+                else
+                {
+                    hiddenBatchCount++;
+                    if (hiddenBatchCount >= 25)
+                    {
+                        hiddenBatchCount = 0;
+                        yield return null;
+                    }
+                }
             }
         }
         GameManager.instance.GameTurn++;

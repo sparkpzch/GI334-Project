@@ -60,6 +60,7 @@ public class CrownCompassHUDController : MonoBehaviour
             EnsureSiblingController<UnitActionBarController>(canvas.transform, "UnitActionBarController");
             EnsureSiblingController<EndTurnWheelController>(canvas.transform, "EndTurnWheelController");
             EnsureSiblingController<TutorialManager>(canvas.transform, "TutorialManager");
+            EnsureSiblingController<VictoryConditionController>(canvas.transform, "VictoryConditionController");
         }
 
         var gm = GameManager.instance;
@@ -319,7 +320,8 @@ public class CrownCompassHUDController : MonoBehaviour
         {
             var gm = GameManager.instance;
             if (gm != null && gm.PlayerFaction != null && nationBonusText != null)
-                nationBonusText.text = NationBonusService.GetHudSummaryTooltip(gm.PlayerFaction.Nation);
+                nationBonusText.text = NationBonusService.GetHudSummaryTooltip(gm.PlayerFaction.Nation)
+                    + "\n\n" + VictoryConditionController.BuildVictoryProgressSummary(gm.PlayerFaction);
             nationBonusPopover.transform.SetAsLastSibling();
         }
     }
@@ -604,7 +606,7 @@ public class CrownCompassHUDController : MonoBehaviour
         txt.fontStyle = style;
         txt.color = color;
         txt.alignment = TextAlignmentOptions.MidlineLeft;
-        txt.overflowMode = TextOverflowModes.Ellipsis;
+        txt.overflowMode = TextOverflowModes.Truncate;
         return txt;
     }
 

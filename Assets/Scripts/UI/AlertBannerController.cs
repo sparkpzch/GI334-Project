@@ -163,6 +163,15 @@ public class AlertBannerController : MonoBehaviour
         titleText.text = title;
         bodyText.text = message;
 
+        var ui = UIManager.instance;
+        bool fullModalOpen = ui != null && ((ui.TownPanel != null && ui.TownPanel.activeInHierarchy) || ui.InEurope);
+        var bRt = bannerRoot.GetComponent<RectTransform>();
+        if (bRt != null)
+        {
+            bRt.anchoredPosition = fullModalOpen ? new Vector2(0f, -10f) : new Vector2(0f, -60f);
+            bRt.sizeDelta = fullModalOpen ? new Vector2(680f, 74f) : new Vector2(680f, 84f);
+        }
+
         bannerRoot.transform.SetAsLastSibling();
         bannerRoot.SetActive(true);
 

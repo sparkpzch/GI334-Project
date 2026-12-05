@@ -17,6 +17,7 @@ public class DialogManager : MonoBehaviour
     private bool shownWarehouseAdvice;
     private bool shownFirstBuildingAdvice;
     private bool shownNativeScoutAdvice;
+    private bool styledNewLandPanel;
 
     public static DialogManager instance;
 
@@ -388,9 +389,23 @@ public class DialogManager : MonoBehaviour
     public void ToggleNewLandEvent(bool flag)
     {
         if (eventPanels == null || eventPanels.Length <= 0 || eventPanels[0] == null) return;
+        if (flag && !styledNewLandPanel)
+        {
+            styledNewLandPanel = true;
+            var texts = eventPanels[0].GetComponentsInChildren<TMPro.TMP_Text>(true);
+            foreach (var txt in texts)
+            {
+                if (txt.GetComponentInParent<Button>() != null) continue;
+                txt.fontSize = Mathf.Max(txt.fontSize, 20f);
+                txt.lineSpacing = Mathf.Max(txt.lineSpacing, 8f);
+                txt.margin = new Vector4(36f, 12f, 24f, 12f);
+            }
+        }
         eventPanels[0].SetActive(flag);
         if (flag)
         {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             eventPanels[0].transform.SetAsLastSibling();
             AudioManager.Play(SfxId.ColonyBell, 0.8f);
         }

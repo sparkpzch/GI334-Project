@@ -101,6 +101,24 @@ public sealed class TutorialStateMachine
         return true;
     }
 
+    public bool TryAdvancePast(TutorialStepId completedStep)
+    {
+        if (!IsActive || CurrentStep > completedStep)
+            return false;
+
+        int next = (int)completedStep + 1;
+        if (next >= (int)TutorialStepId.Completed)
+        {
+            CurrentStep = TutorialStepId.Completed;
+            IsActive = false;
+            OnTutorialFinished?.Invoke();
+            return true;
+        }
+        CurrentStep = (TutorialStepId)next;
+        OnStepChanged?.Invoke(GetCurrentInfo());
+        return true;
+    }
+
     public void SkipStep()
     {
         if (!IsActive) return;

@@ -52,6 +52,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         RenderStep(Machine.GetCurrentInfo());
+        OnGameStateChanged();
     }
 
     void OnDestroy()
@@ -90,28 +91,29 @@ public class TutorialManager : MonoBehaviour
     {
         if (unit == null) return;
         if (unit.UnitType == UnitType.Naval)
-            Machine.TryAdvanceIf(TutorialStepId.SailWestDiscoverLand);
+            Machine.TryAdvancePast(TutorialStepId.SailWestDiscoverLand);
         else if (unit.UnitType == UnitType.Land && unit.CurHex != null && unit.CurHex.HexType != HexType.Ocean)
         {
-            Machine.TryAdvanceIf(TutorialStepId.DisembarkPioneer);
+            Machine.TryAdvancePast(TutorialStepId.DisembarkPioneer);
             if (!unit.CurHex.HasForest)
-                Machine.TryAdvanceIf(TutorialStepId.ClearForestOrMoveClear);
+                Machine.TryAdvancePast(TutorialStepId.ClearForestOrMoveClear);
         }
     }
 
     private void OnForestCleared(Unit unit)
     {
-        Machine.TryAdvanceIf(TutorialStepId.ClearForestOrMoveClear);
+        Machine.TryAdvancePast(TutorialStepId.ClearForestOrMoveClear);
     }
 
     private void OnColonyFounded(Town town)
     {
-        Machine.TryAdvanceIf(TutorialStepId.FoundFirstColony);
+        Machine.TryAdvancePast(TutorialStepId.FoundFirstColony);
     }
 
     private void OnTurnEnded(int turn)
     {
-        Machine.TryAdvanceIf(TutorialStepId.EndFirstTurn);
+        if (Machine.CurrentStep == TutorialStepId.EndFirstTurn)
+            Machine.TryAdvanceIf(TutorialStepId.EndFirstTurn);
     }
 
     private void OnGameStateChanged()
@@ -120,14 +122,21 @@ public class TutorialManager : MonoBehaviour
         if (ui != null)
         {
             if (ui.TownPanel != null && ui.TownPanel.activeInHierarchy)
-                Machine.TryAdvanceIf(TutorialStepId.OpenColonyAndProduce);
+                Machine.TryAdvancePast(TutorialStepId.OpenColonyAndProduce);
             if (ui.InEurope)
-                Machine.TryAdvanceIf(TutorialStepId.VisitEuropeanPort);
+                Machine.TryAdvancePast(TutorialStepId.VisitEuropeanPort);
         }
 
         var gm = GameManager.instance;
-        if (gm != null && gm.CurUnit is LandUnit lu && lu.UnitStatus == UnitStatus.Building)
-            Machine.TryAdvanceIf(TutorialStepId.FoundFirstColony);
+        if (gm != null)
+        {
+            if (gm.FoundNewLand)
+                Machine.TryAdvancePast(TutorialStepId.SailWestDiscoverLand);
+            if (gm.FirstTimeMakeLandfall)
+                Machine.TryAdvancePast(TutorialStepId.DisembarkPioneer);
+            if (gm.FirstColonyFounded || (gm.CurUnit is LandUnit lu && lu.UnitStatus == UnitStatus.Building))
+                Machine.TryAdvancePast(TutorialStepId.FoundFirstColony);
+        }
     }
 
     private void OnFinished()

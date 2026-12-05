@@ -253,6 +253,21 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         }
     }
 
+    public void SetForest(bool enable)
+    {
+        if (!enable)
+        {
+            ClearForest();
+            return;
+        }
+        if (!hasForest && forestSprites != null && forestSprites.Length > 0)
+        {
+            RandomForestSprite(forestSprites);
+            hasForest = true;
+            moveCost = baseMoveCost + 1;
+        }
+    }
+
     public void ClearForest()
     {
         if (hasForest)

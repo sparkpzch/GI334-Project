@@ -28,6 +28,8 @@ public class AudioSettingsModalController : MonoBehaviour
     private UnityEngine.UI.Image muteBtnBg;
     private TMP_Text displayModeLabel;
     private TMP_Text dialogSpeedLabel;
+    private GameObject sessionRowRoot;
+    private RectTransform cardRect;
 
     public bool IsOpen => modalRoot != null && modalRoot.activeSelf;
 
@@ -128,6 +130,9 @@ public class AudioSettingsModalController : MonoBehaviour
         }
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        bool inGameplay = GameManager.instance != null;
+        if (sessionRowRoot != null) sessionRowRoot.SetActive(inGameplay);
+        if (cardRect != null) cardRect.sizeDelta = new Vector2(620f, inGameplay ? 600f : 540f);
         SyncFromSettings();
         modalRoot.transform.SetAsLastSibling();
         modalRoot.SetActive(true);
@@ -235,6 +240,7 @@ public class AudioSettingsModalController : MonoBehaviour
         var card = new GameObject("AudioSettingsCard");
         card.transform.SetParent(modalRoot.transform, false);
         var cRt = card.AddComponent<RectTransform>();
+        cardRect = cRt;
         cRt.anchorMin = new Vector2(0.5f, 0.5f);
         cRt.anchorMax = new Vector2(0.5f, 0.5f);
         cRt.sizeDelta = new Vector2(620f, 540f);
@@ -327,9 +333,40 @@ public class AudioSettingsModalController : MonoBehaviour
         var speedBtn = CreateStyledButton(card.transform, "TextSpeedBtn", "Dialogue Text: Normal", new Vector2(0.515f, 0.195f), new Vector2(0.94f, 0.285f), UIThemePalette.PanelCard, UIThemePalette.Parchment, CycleDialogueSpeed);
         dialogSpeedLabel = speedBtn.GetComponentInChildren<TMP_Text>();
 
+        // In-Game Session Row (Save Game & Return to Main Menu — shown only inside Map01)
+        sessionRowRoot = new GameObject("SessionActionsRow");
+        sessionRowRoot.transform.SetParent(card.transform, false);
+        var srRt = sessionRowRoot.AddComponent<RectTransform>();
+        srRt.anchorMin = new Vector2(0.06f, 0.115f);
+        srRt.anchorMax = new Vector2(0.94f, 0.185f);
+        srRt.offsetMin = Vector2.zero;
+        srRt.offsetMax = Vector2.zero;
+
+        CreateStyledButton(sessionRowRoot.transform, "SaveGameBtn", "Save Voyage", new Vector2(0f, 0f), new Vector2(0.48f, 1f), UIThemePalette.WarmGoldDark, UIThemePalette.Parchment, () =>
+        {
+            if (SaveGameManager.SaveCurrentGame())
+            {
+                AudioManager.Play(SfxId.ColonyBell, 0.85f);
+                Close();
+                AlertBannerController.Show(AlertSeverity.Success, "Voyage Saved", "Your colonies, fleet, and treasury have been saved.");
+            }
+            else
+            {
+                AlertBannerController.Show(AlertSeverity.Error, "Save Failed", "Could not write the save file.");
+            }
+        });
+
+        CreateStyledButton(sessionRowRoot.transform, "ReturnMainMenuBtn", "Return to Main Menu", new Vector2(0.52f, 0f), new Vector2(1f, 1f), new Color32(118, 42, 42, 240), UIThemePalette.Parchment, () =>
+        {
+            AudioManager.Play(SfxId.Click, 0.75f);
+            Close();
+            SceneTransitionController.LoadScene("MainMenu");
+        });
+        sessionRowRoot.SetActive(GameManager.instance != null);
+
         // Bottom Actions: Reset Defaults & Done [Esc]
-        CreateStyledButton(card.transform, "ResetDefaultsBtn", "Reset Defaults", new Vector2(0.06f, 0.045f), new Vector2(0.38f, 0.135f), UIThemePalette.PanelCard, UIThemePalette.ParchmentMuted, ResetDefaults);
-        CreateStyledButton(card.transform, "CloseBtn", "Done  [Esc]", new Vector2(0.56f, 0.045f), new Vector2(0.94f, 0.135f), UIThemePalette.BrushedGold, UIThemePalette.InkDark, Close);
+        CreateStyledButton(card.transform, "ResetDefaultsBtn", "Reset Defaults", new Vector2(0.06f, 0.025f), new Vector2(0.38f, 0.095f), UIThemePalette.PanelCard, UIThemePalette.ParchmentMuted, ResetDefaults);
+        CreateStyledButton(card.transform, "CloseBtn", "Done  [Esc]", new Vector2(0.56f, 0.025f), new Vector2(0.94f, 0.095f), UIThemePalette.BrushedGold, UIThemePalette.InkDark, Close);
 
         modalRoot.SetActive(false);
     }
