@@ -763,8 +763,10 @@ public class GameManager : MonoBehaviour
 
     public void ResetAllUnits(Faction faction)
     {
-        foreach (Unit unit in faction.Units)
+        var unitsSnapshot = new List<Unit>(faction.Units);
+        foreach (Unit unit in unitsSnapshot)
         {
+            if (unit == null) continue;
             CheckUnitClearingLand(faction, unit);
             CheckUnitBuildingSettlement(faction, unit);
             unit.MovePoint = unit.MovePointMax;
