@@ -104,11 +104,19 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
                 forestImage.sprite = hex.ForestSprite.sprite;
                 forestImage.gameObject.SetActive(true);
             }
+            else if (forestImage != null)
+            {
+                forestImage.gameObject.SetActive(false);
+            }
 
             if (hex.HasTown)
             {
                 townImage.sprite = hex.Town.TownSprite.sprite;
                 townImage.gameObject.SetActive(true);
+            }
+            else if (townImage != null)
+            {
+                townImage.gameObject.SetActive(false);
             }
         }
     }
